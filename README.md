@@ -1,4 +1,4 @@
-# Lip Recorder
+﻿# Lip Recorder
 
 Mouth words silently at your webcam and have them typed where your cursor is. Your recordings and models stay on your PC. The camera is the only input, and nothing you record is uploaded.
 
@@ -31,7 +31,7 @@ The installer needs no administrator rights. It installs for your user account o
 If you want to confirm the download, run this in PowerShell and compare the result with the SHA-256 shown for the file on the release page:
 
 ```powershell
-Get-FileHash .\Lip-Recorder-Setup-0.2.0.exe -Algorithm SHA256
+Get-FileHash .\Lip-Recorder-Setup-0.2.1.exe -Algorithm SHA256
 ```
 
 ## Developer setup

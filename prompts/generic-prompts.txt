@@ -34,7 +34,6 @@ Refactor this function to make it easier to read and test.
 What is the difference between affect and effect?
 Draft a short announcement for a team lunch next Friday.
 Help me prioritise these tasks: invoices, website bug, call with a client, and laundry.
-Explain what an API is without using technical jargon.
 Write a bash script that renames all the files in a folder to lowercase.
 What is a good way to learn touch typing quickly?
 Summarise the main causes of the French Revolution.

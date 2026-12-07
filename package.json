@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "lip-recorder",
   "productName": "Lip Recorder",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Silent lip-reading transcriber: mouth words at your webcam and they are typed at your cursor",
   "author": "AbhayShah06",
   "main": "electron/main.js",

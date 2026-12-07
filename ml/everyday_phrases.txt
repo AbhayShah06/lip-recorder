@@ -93,9 +93,6 @@ i have lived in ottawa for two years
 i am a student in london ontario
 i moved here last september
 what do you do for work
-i work in venture capital
-i am a founder of a small startup
-i am building a product for investors
 we are a very small team
 how long have you worked there
 i started this job last year
@@ -259,7 +256,6 @@ write a query to get the top ten customers
 format this as a table
 turn these notes into an email
 give me feedback on my pitch
-what questions might an investor ask
 how can i improve my resume
 help me practice for an interview
 tell me a fun fact
@@ -395,42 +391,22 @@ to summarize we are doing well
 that concludes my presentation
 thank you everyone for listening
 are there any questions from the audience
-we are a student run venture fund
-we focus on pre seed and seed stage companies
-what is your investment thesis
 our thesis is that ai will change how people work
-we invest in founders who are building something new
-the venture capital industry is changing quickly
-i am a vc analyst intern this summer
 i am from ottawa originally
-ottawa has a growing startup community
-we are raising a pre seed round
 how much are you raising
 we are raising five hundred thousand dollars
 the round is led by a local fund
-we have a term sheet on the table
-the valuation cap is ten million dollars
-what is the post money valuation
 we are offering a safe note
-the investors will get a board observer seat
-the lead investor will set the terms
 we closed our first check last week
-our first investor believed in us early
-we are looking for angel investors
 who else is participating in the round
-we need to do our due diligence
-the investment committee meets on thursday
 i will present the deal to the committee
 we are sourcing deals from universities
-i spoke with the founder this morning
-the founder has a strong technical background
 the team is small but very capable
 what is the size of the market
 we need to estimate the total addressable market
 the market is growing at thirty percent a year
 who are the main competitors
 what makes your product different
-what is your go to market strategy
 how are you acquiring customers
 what is your customer acquisition cost
 the churn rate is very low
@@ -441,33 +417,17 @@ we ran a pilot with three schools
 the pilot results were very encouraging
 the demo went really well
 let me walk you through the deck
-this is a great pitch deck
 the problem slide is not clear enough
 you should tighten up your story
 the traction slide is the strongest one
 you need a clearer ask at the end
-how much runway do you have
-we have twelve months of runway
-the burn rate is about twenty thousand a month
-we plan to hire two engineers
 we will use the funds for product and growth
-the cap table is clean
-the founders own most of the company
 what is the exit strategy
 the company could be acquired in five years
-this could be a venture scale outcome
 the portfolio has ten companies
 we follow on in the best performing ones
-the fund is looking for new opportunities
-we have a call with a limited partner
-the limited partners expect strong returns
-the fund size is two million dollars
 we make small checks early on
-the founder is raising a seed round
-this startup is in the education space
-this company builds tools for investors
 the product uses artificial intelligence
-the model is trained on thousands of pitch decks
 we use machine learning to score the slides
 the app runs locally on my laptop
 the lip reader works without any sound
@@ -486,9 +446,7 @@ i have been practicing my pitch every day
 i will pitch at the demo day next week
 the judges liked our presentation
 we won the pitch competition
-i met a lot of great founders at the event
 networking is a big part of this industry
-i sent a cold email to an investor
 she replied the same day
 we are scheduling an intro call for tuesday
 i would love to get your advice
@@ -507,16 +465,13 @@ we are hiring a head of growth
 we have an opening for a student analyst
 please send me your resume
 tell me about a company you admire
-why do you want to work in venture capital
 what is the most promising sector right now
 i am interested in climate and health tech
-the next generation of founders is very young
 students can build real companies while in school
 the university has a great entrepreneurship program
 we host a pitch night every month
 the event is open to all students
 please register before the end of the week
-i am organizing a panel on venture capital
 we have three speakers coming
 the speakers are partners at top funds
 i am moderating the discussion
@@ -608,7 +563,6 @@ talk to your users as early as possible
 build something people actually want
 start small and focus on one problem
 the best ideas often come from real frustration
-every founder faces doubt along the way
 a good mentor can save you years
 surround yourself with people who challenge you
 ask for help when you need it
@@ -703,7 +657,6 @@ to be honest i am not sure
 to tell you the truth i was surprised
 frankly i think we can do better
 actually i changed my mind
-basically it is a tool for founders
 honestly it was easier than i thought
 obviously we need more data
 apparently the meeting was cancelled
@@ -795,9 +748,7 @@ they have been together for five years
 they did not answer the phone
 she is studying to become a doctor
 she works at a small design studio
-she runs a podcast about startups
 she was the first person to reply
-he is an engineer at a large company
 he plays guitar in a band
 he asked me to send the file
 he left a message for you
@@ -963,57 +914,39 @@ the soup needs more salt
 the music is too loud
 i will send the memo to my professor by wednesday
 i will send the memo to my friend by tomorrow
-i will send the proposal to my co founder by monday
 i will send the schedule to the team by next week
 i will send the proposal to my manager by tonight
 i will send the presentation to my manager by next month
 i will send the survey to my friend by wednesday
-i will send the spreadsheet to the investor by next week
 i will send the report to the client by this afternoon
-i will send the survey to my co founder by next week
 i will send the budget to my friend by this afternoon
-i will send the schedule to my co founder by tuesday
-i will send the pitch deck to my professor by next week
 i will send the presentation to the recruiter by wednesday
 i will send the memo to our advisor by wednesday
 i will send the spreadsheet to the recruiter by monday
 i will send the schedule to the team by wednesday
 i will send the proposal to the client by tuesday
 i will send the survey to the recruiter by wednesday
-i will send the spreadsheet to my co founder by tonight
-i will send the survey to my co founder by monday
 i will send the contract to the recruiter by tonight
-i will send the pitch deck to my manager by this afternoon
 i will send the spreadsheet to our advisor by this afternoon
 i will send the memo to my friend by next month
 i will send the survey to my friend by tuesday
 i will send the budget to my manager by monday
-i will send the budget to my co founder by tomorrow
 i will send the contract to the recruiter by monday
-i will send the survey to our founder by tonight
 i will send the report to the client by next month
-i will send the proposal to our founder by tomorrow
-i will send the memo to my co founder by this afternoon
 i will send the report to the team by thursday
-i will send the pitch deck to the investor by next week
 i will send the schedule to our advisor by next week
 i will send the proposal to our advisor by wednesday
-i will send the spreadsheet to our founder by this afternoon
 i will send the schedule to the recruiter by tomorrow
 i will send the presentation to our advisor by next month
 can you review the survey before tuesday
 can you review the budget before tomorrow
 can you review the report before monday
 can you review the spreadsheet before thursday
-can you review the pitch deck before friday
 can you review the memo before tomorrow
 can you review the spreadsheet before this afternoon
 can you review the proposal before tuesday
 can you review the contract before this afternoon
-can you review the pitch deck before tonight
 can you review the presentation before tuesday
-can you review the pitch deck before next month
-can you review the pitch deck before next week
 can you review the memo before next month
 can you review the spreadsheet before monday
 can you review the contract before tuesday
@@ -1029,23 +962,16 @@ can you review the proposal before tomorrow
 i have a meeting with the team on wednesday
 i have a meeting with my manager on tomorrow
 i have a meeting with my professor on tomorrow
-i have a meeting with the investor on tomorrow
 i have a meeting with our advisor on next month
-i have a meeting with my co founder on wednesday
 i have a meeting with my manager on wednesday
-i have a meeting with the investor on this afternoon
 i have a meeting with my professor on tuesday
 i have a meeting with the recruiter on tonight
-i have a meeting with the investor on wednesday
 i have a meeting with our advisor on next week
 i have a meeting with the client on tonight
 i have a meeting with our advisor on wednesday
-i have a meeting with our founder on tuesday
-i have a meeting with our founder on thursday
 i have a meeting with my friend on wednesday
 i have a meeting with the client on wednesday
 i have a meeting with the recruiter on this afternoon
-i have a meeting with our founder on tonight
 i have a meeting with my manager on this afternoon
 i have a meeting with my friend on next week
 i have a meeting with the client on thursday
@@ -1053,8 +979,6 @@ i have a meeting with my professor on friday
 i have a meeting with my manager on monday
 i have a meeting with my professor on next month
 i have a meeting with the recruiter on tomorrow
-i have a meeting with my co founder on tuesday
-i have a meeting with our founder on monday
 i have a meeting with the team on monday
 we need to finish the presentation by tomorrow
 we need to finish the proposal by next month
@@ -1064,72 +988,43 @@ we need to finish the report by tomorrow
 we need to finish the survey by next week
 we need to finish the report by thursday
 we need to finish the proposal by this afternoon
-we need to finish the pitch deck by next week
 we need to finish the schedule by monday
 we need to finish the proposal by thursday
 we need to finish the budget by tuesday
-we need to finish the pitch deck by tomorrow
-we need to finish the pitch deck by monday
-we need to finish the pitch deck by friday
 we need to finish the memo by tuesday
 we need to finish the spreadsheet by next month
 we need to finish the survey by tonight
-we need to finish the pitch deck by tuesday
 we need to finish the spreadsheet by friday
 we need to finish the memo by next week
 we need to finish the proposal by tuesday
-we need to finish the pitch deck by thursday
 we need to finish the schedule by tomorrow
 we need to finish the contract by next month
-please remind me to talk to my friend about the pitch deck
-please remind me to talk to my co founder about the proposal
-please remind me to talk to my manager about the pitch deck
 please remind me to talk to the recruiter about the report
 please remind me to talk to my friend about the spreadsheet
-please remind me to talk to the team about the pitch deck
-please remind me to talk to our founder about the report
 please remind me to talk to my manager about the contract
 please remind me to talk to our advisor about the memo
-please remind me to talk to the investor about the budget
 please remind me to talk to our advisor about the contract
 please remind me to talk to the recruiter about the budget
 please remind me to talk to the recruiter about the survey
 please remind me to talk to the client about the report
-please remind me to talk to the investor about the memo
 please remind me to talk to the recruiter about the presentation
-please remind me to talk to my co founder about the report
 please remind me to talk to my professor about the presentation
 please remind me to talk to my friend about the memo
-please remind me to talk to our founder about the schedule
 please remind me to talk to the team about the survey
-please remind me to talk to the investor about the contract
 please remind me to talk to our advisor about the report
 please remind me to talk to the recruiter about the schedule
-please remind me to talk to my co founder about the pitch deck
 please remind me to talk to my friend about the proposal
-please remind me to talk to our founder about the proposal
 please remind me to talk to the client about the contract
-please remind me to talk to my co founder about the survey
-please remind me to talk to the investor about the report
 the client asked me about the survey yesterday
-the investor asked me about the presentation yesterday
-our founder asked me about the contract yesterday
-our founder asked me about the report yesterday
 the team asked me about the budget yesterday
-the investor asked me about the spreadsheet yesterday
 my friend asked me about the presentation yesterday
 the client asked me about the report yesterday
-my co founder asked me about the schedule yesterday
 my professor asked me about the budget yesterday
-my co founder asked me about the proposal yesterday
-my co founder asked me about the budget yesterday
 my manager asked me about the report yesterday
 our advisor asked me about the budget yesterday
 the team asked me about the schedule yesterday
 the client asked me about the proposal yesterday
 my manager asked me about the presentation yesterday
-the investor asked me about the schedule yesterday
-the client asked me about the pitch deck yesterday
 my manager asked me about the schedule yesterday
 the team asked me about the presentation yesterday
 the recruiter asked me about the contract yesterday
@@ -1138,95 +1033,16 @@ our advisor asked me about the contract yesterday
 my manager asked me about the proposal yesterday
 the recruiter asked me about the survey yesterday
 the client asked me about the presentation yesterday
-the investor asked me about the proposal yesterday
 my professor asked me about the report yesterday
 the client asked me about the schedule yesterday
 this company has a clear thesis
-the portfolio company has a clear thesis
-the fund just signed a term sheet
-the portfolio company is hiring new people
-that founder is growing very quickly
-that founder will present at demo day
-the fund has a strong team
-our startup has a strong team
-that founder is launching next month
-that founder is looking for investors
 this company has a strong team
-the fund is launching next month
-the fund is hiring new people
-the portfolio company is looking for investors
-the fund is raising a pre seed round
-our startup needs more traction
-the portfolio company just signed a term sheet
-the portfolio company is launching next month
-the fund will present at demo day
-our startup will present at demo day
-the portfolio company will present at demo day
-the fund is growing very quickly
 this company will present at demo day
-our startup is looking for investors
-our startup is raising a pre seed round
-the portfolio company is growing very quickly
-the fund has a clear thesis
-the fund needs more traction
-this company is looking for investors
-the portfolio company needs more traction
-the fund is looking for investors
-this company just signed a term sheet
-that founder is hiring new people
-that founder has a strong team
 this company is hiring new people
-that founder has a clear thesis
-that founder is raising a pre seed round
-the portfolio company has a strong team
 this company needs more traction
-the portfolio company is raising a pre seed round
-that founder just signed a term sheet
-we are raising three million dollars at a seed valuation
-we are raising fifty thousand dollars at a pre money valuation
-we are raising one million dollars at a pre seed valuation
-we are raising fifty thousand dollars at a pre seed valuation
-we are raising three million dollars at a pre seed valuation
-we are raising one million dollars at a pre money valuation
-we are raising five hundred thousand dollars at a post money valuation
-we are raising one hundred thousand dollars at a pre money valuation
-we are raising five hundred thousand dollars at a seed valuation
-we are raising two million dollars at a seed valuation
-we are raising two million dollars at a pre seed valuation
-we are raising three million dollars at a pre money valuation
-we are raising one million dollars at a post money valuation
-we are raising one hundred thousand dollars at a post money valuation
-we are raising two hundred fifty thousand dollars at a pre money valuation
-we are raising two hundred fifty thousand dollars at a post money valuation
-we are raising one million dollars at a fair valuation
-we are raising one hundred thousand dollars at a pre seed valuation
-we are raising one hundred thousand dollars at a fair valuation
-we are raising two hundred fifty thousand dollars at a seed valuation
-we are raising two hundred fifty thousand dollars at a pre seed valuation
-we are raising five hundred thousand dollars at a pre seed valuation
-we are raising one hundred thousand dollars at a seed valuation
-we are raising two million dollars at a fair valuation
-we are raising two million dollars at a post money valuation
-the series a round closed at five hundred thousand dollars
-the series a round closed at three million dollars
-the seed round closed at two hundred fifty thousand dollars
-the seed round closed at fifty thousand dollars
 the first round closed at one million dollars
 the first round closed at five hundred thousand dollars
-the pre seed round closed at one million dollars
-the pre seed round closed at two million dollars
-the pre seed round closed at two hundred fifty thousand dollars
-the series a round closed at two hundred fifty thousand dollars
-the angel round closed at two million dollars
 the first round closed at two hundred fifty thousand dollars
-the angel round closed at one hundred thousand dollars
-the angel round closed at two hundred fifty thousand dollars
-the seed round closed at five hundred thousand dollars
-the series a round closed at one million dollars
-the series a round closed at one hundred thousand dollars
-the pre seed round closed at five hundred thousand dollars
-the pre seed round closed at one hundred thousand dollars
-the series a round closed at fifty thousand dollars
 i am flying to san francisco on tonight
 i am flying to new york on monday
 i am flying to waterloo on monday
@@ -1746,9 +1562,6 @@ what time is it in victoria
 are you going to victoria this weekend
 give me directions to new york
 find a hotel in new york
-how far is los angeles from here
-i have never been to los angeles
-we should visit los angeles next summer
 book me a flight to chicago
 my cousin lives in chicago
 come to chicago

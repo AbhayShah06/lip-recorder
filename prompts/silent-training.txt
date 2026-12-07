@@ -154,7 +154,6 @@ explain the rules of chess to a beginner
 what are some good habits for better sleep
 how do I centre a div both ways
 write a bash script that renames all files in a folder
-explain what an API is to a ten year old
 what does this error message mean
 help me debug why the page loads slowly
 write a short product description for a water bottle

@@ -1,17 +1,19 @@
 # PRIVATE: this file is for local-only recordings.
-# These are PLACEHOLDERS. Replace them with the real phrases, names and jargon you actually say at work.
-Pull together a one page summary of this startup for the investment committee.
-Draft a follow up email to the founder after our first call.
-What are the key risks in this company's go to market plan?
-Compare this seed round's valuation with similar early stage companies in the sector.
-Turn my call notes into a structured diligence memo.
-List the questions we should ask the founders in the next meeting.
-Summarise the cap table and flag anything unusual.
-Write a short thesis on why this market is attractive right now.
-Prepare talking points for the partner meeting on Monday.
-Help me build a simple model of this startup's revenue over three years.
-Review this term sheet and highlight the clauses I should discuss with counsel.
-Draft an intro email connecting this founder with one of our portfolio companies.
-Give me a checklist for reference calls with a startup's early customers.
-Outline the agenda for our quarterly portfolio review.
-Summarise this pitch deck and score it against our investment criteria.
+# These are PLACEHOLDERS. Replace them with the real phrases, names and jargon you actually say.
+Write a short email asking to move our meeting to Thursday.
+Summarise this article in three sentences.
+Give me a packing list for a long weekend away.
+Help me plan a week of simple dinners.
+Turn my rough notes into a clear checklist.
+What should I ask when I call the landlord about the repairs?
+Draft a polite reply declining the invitation.
+Explain this contract clause in plain language.
+Make a study schedule for the next two weeks.
+Suggest five names for my new project.
+Compare these two options and tell me which is better value.
+Rewrite this paragraph so it sounds friendlier.
+Help me write a thank you note to my neighbour.
+Give me a list of questions for the interview tomorrow.
+Plan a day in the city with a few places to eat.
+Check this message for typos and fix the tone.
+Remind me what is on my list for tomorrow morning.
