@@ -1,4 +1,4 @@
-﻿# Lip Recorder
+# Lip Recorder
 
 Mouth words silently at your webcam and have them typed where your cursor is. Your recordings and models stay on your PC. The camera is the only input, and nothing you record is uploaded.
 
