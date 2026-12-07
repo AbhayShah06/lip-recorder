@@ -8,6 +8,8 @@ import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
 import * as PF from './paths.mjs';
 import * as H from './health.mjs';
+import { createRequire } from 'node:module';
+const updater = createRequire(import.meta.url)('./electron/updater.js');
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(ROOT, 'public');
@@ -21,8 +23,11 @@ const okHost = (h) => h === `127.0.0.1:${PORT}` || h === `localhost:${PORT}`;
 const okOrigin = (o) => o === `http://127.0.0.1:${PORT}` || o === `http://localhost:${PORT}`;
 const INBOX_EXT = new Set(['.mp4', '.mkv', '.webm', '.mov', '.avi']);
 const INBOX_CAP = 8 * 1024 ** 3;
-const PY = process.env.LIP_ENGINE_PY || path.join(ROOT, 'ml', '.venv', 'Scripts', 'python.exe'), TSCRIPT = path.join(ROOT, 'ml', 'transcribe_inbox.py');
-const FFMPEG = PF.ffmpegPath(ROOT);
+let PY = process.env.LIP_ENGINE_PY || path.join(ROOT, 'ml', '.venv', 'Scripts', 'python.exe');
+const TSCRIPT = path.join(ROOT, 'ml', 'transcribe_inbox.py');
+let FFMPEG = PF.ffmpegPath(ROOT);
+// The installed app finishes its first-run engine setup while running: re-read the engine locations from the environment.
+export function refreshEngine() { PY = process.env.LIP_ENGINE_PY || path.join(ROOT, 'ml', '.venv', 'Scripts', 'python.exe'); FFMPEG = PF.ffmpegPath(ROOT); }
 let opts = {};
 const TAGS = new Set(['local-only', 'cloud-safe']);
 const ID_RE = /^t-\d{8}-\d{6}-\d{3}$/;
@@ -556,6 +561,10 @@ async function liveApi(req, res, url) {
 
 async function api(req, res, url) {
   const p = url.pathname, m = req.method;
+  if (updater.routes(req, res, url)) return;   // update check (answered before the profile check too)
+  // First-run engine setup: answered before the profile check, because a new install has no profile yet.
+  if (p === '/api/engine' && m === 'GET') return send(res, 200, opts.engine ? opts.engine.status() : { ready: true, running: false, failed: false, steps: [] });
+  if (p === '/api/engine/start' && m === 'POST') { if (!opts.engine) throw new HttpError(404, 'engine setup is not used in this build'); return send(res, 200, opts.engine.start()); }
   if (p === '/api/health') return healthApi(req, res, url);
   if (p === '/api/profile' || p.startsWith('/api/profiles') || p === '/api/profile/mode' || p.startsWith('/api/model/')) return profileApi(req, res, url);
   if (!PROFILE && !p.startsWith('/api/prompts')) throw new HttpError(409, 'no profile yet: finish setup first');

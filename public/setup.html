@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<style>
+body{overflow-y:auto}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s6) var(--s4);gap:var(--s5)}
+.brandrow{display:flex;align-items:center;gap:var(--s2);font:var(--w6) var(--fs-m) var(--display)}
+.brandrow img{width:24px;height:24px}
+.card{width:100%;max-width:640px;display:flex;flex-direction:column;gap:var(--s4)}
+.card h1{margin:0 0 var(--s2)}
+.lead{color:var(--mu);margin:0}
+.notice{background:var(--surface2);border:1px solid var(--bd2);border-radius:var(--r2);padding:var(--s4);display:grid;gap:var(--s2)}
+.notice b{font-weight:var(--w6)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.st{display:grid;grid-template-columns:22px 1fr;gap:var(--s3);align-items:start;padding:var(--s3) var(--s4);background:var(--surface);border:1px solid var(--bd);border-radius:var(--r2)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ctl);margin-top:2px;box-sizing:border-box}
+.st[data-s=done] .dot{background:var(--green);border-color:var(--green)}
+.st[data-s=running] .dot{border-color:var(--accent);border-top-color:transparent;animation:spin 900ms linear infinite}
+.st[data-s=failed] .dot{border-color:var(--red);background:var(--red)}
+.st-t{font-weight:var(--w5)}
+.st-n{color:var(--mu2);font-size:var(--fs-s)}
+.st-d{color:var(--mu);font-size:var(--fs-s);margin-top:2px;overflow-wrap:anywhere}
+.st[data-s=pending] .st-t{color:var(--mu)}
+progress{width:100%;height:6px;margin-top:var(--s2);accent-color:var(--accent)}
+.err{color:var(--red);white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.row .grow{flex:1}
+.loc{color:var(--mu2);font-size:var(--fs-s);overflow-wrap:anywhere}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.st[data-s=running] .dot{animation:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<div class="brandrow"><img src="/logo.svg" alt=""><span>Lip Recorder</span></div>
+<section class="card" aria-labelledby="h1">
+ <div>
+  <h1 id="h1">Set up the lip-reading engine</h1>
+  <p class="lead" id="msg" role="status" aria-live="polite">Checking the engine.</p>
+ </div>
+
+ <div class="notice">
+  <div><b>This is a one-time setup.</b></div>
+  <div>It downloads about <b>1 GB</b> (Python, PyTorch and the lip-reading models) and takes about <b>5 to 10 minutes</b>, depending on your connection.</div>
+  <div>You can keep recording and training while it runs. Transcription starts working when setup finishes.</div>
+  <div class="loc" id="dir"></div>
+ </div>
+
+ <ol class="steps" id="steps" aria-label="Setup steps"></ol>
+
+ <div class="err" id="err" role="alert"></div>
+
+ <div class="row">
+  <button class="primary" id="go" type="button">Set up now</button>
+  <span class="grow"></span>
+  <a href="/" class="quiet-link">Go to Lip Recorder</a>
+ </div>
+</section>
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var btn = $('#go'), msgEl = $('#msg'), errEl = $('#err'), stepsEl = $('#steps'), dirEl = $('#dir');
+  var redirected = false;
+  var labelFor = { pending: 'Waiting', running: 'In progress', done: 'Done', failed: 'Stopped' };
+
+  function render(s) {
+    dirEl.textContent = s.dir ? 'Installed in ' + s.dir : '';
+    if (s.ready) {
+      msgEl.textContent = 'Setup is complete. Opening Lip Recorder...';
+      errEl.textContent = '';
+      btn.hidden = true;
+      stepsEl.innerHTML = '';
+      if (!redirected) { redirected = true; setTimeout(function () { location.href = '/'; }, 1500); }
+      return;
+    }
+    msgEl.textContent = s.message || '';
+    errEl.textContent = s.error ? s.error : '';
+    btn.disabled = !!s.running;
+    btn.textContent = s.running ? 'Setting up...' : (s.failed ? 'Retry' : 'Set up now');
+    stepsEl.innerHTML = (s.steps || []).map(function (st) {
+      var bar = st.state === 'running' && st.percent != null
+        ? '<progress max="100" value="' + Number(st.percent) + '" aria-label="' + esc(st.title) + ' progress"></progress>' : '';
+      var detail = st.detail ? '<div class="st-d">' + esc(st.detail) + (st.percent != null && st.state === 'running' ? ' (' + Number(st.percent) + '%)' : '') + '</div>' : '';
+      var secs = st.state === 'done' && st.seconds != null ? ' - finished in ' + Math.max(1, Math.round(st.seconds / 60)) + ' min' : '';
+      return '<li class="st" data-s="' + esc(st.state) + '"><span class="dot" aria-hidden="true"></span><div>'
+        + '<div class="st-t">' + esc(st.title) + ' <span class="st-n">(' + esc(labelFor[st.state] || st.state) + esc(secs) + ')</span></div>'
+        + bar + detail + '</div></li>';
+    }).join('');
+  }
+
+  function poll() {
+    fetch('/api/engine', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(render).catch(function () {
+      msgEl.textContent = 'Lip Recorder is not responding. Keep this window open and try again.';
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    btn.disabled = true; errEl.textContent = '';
+    fetch('/api/engine/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'The setup could not start.'); return j; }); })
+      .then(render)
+      .catch(function (e) { errEl.textContent = e.message; btn.disabled = false; });
+  });
+
+  poll();
+  setInterval(poll, 1000);
+})();
+</script>
+</body>
+</html>

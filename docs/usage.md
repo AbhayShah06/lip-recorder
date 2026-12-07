@@ -30,7 +30,7 @@ Mouth a phrase, then pause for about a second. The text appears one to two secon
 
 ## Your data
 
-Everything for one person lives in `profiles\<name>\`:
+Everything for one person lives in `profiles\<name>\`. In a checkout that is the project folder. In the installed app it is `%APPDATA%\lip-recorder\profiles\`.
 
 | Folder or file | What it holds |
 |---|---|
@@ -42,6 +42,17 @@ Everything for one person lives in `profiles\<name>\`:
 | `personal-phrases.txt`, `hotwords.txt` | Your phrases and words, plain text, edit freely |
 
 This folder is never committed. To start over, delete it or make a new profile from the sidebar.
+
+## Updates
+
+The installed app looks for a newer version on GitHub when it starts, when its window comes back to the front, and about every six hours. If one is published, a box appears at the bottom left.
+
+- **Download** saves the installer to `%APPDATA%\lip-recorder\updates` and checks its SHA-256 before anything else happens. A mismatch is deleted and never opened.
+- **Open installer** starts the Windows installer. Nothing is installed until you go through it.
+- **Later** hides the box for that version.
+- **Check for updates** in the sidebar checks now and says when you are up to date or when GitHub cannot be reached.
+
+Once the new version is running, its installer file is removed from the updates folder.
 
 ## Tips
 

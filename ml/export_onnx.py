@@ -6,10 +6,12 @@
 We do NOT export from PyTorch ourselves: the int8 ONNX already exists (docs/models.md). We patch it so the
 tensor after the final encoder LayerNorm is a second output named 'features'.
 """
-import argparse, hashlib, time, urllib.request
+import argparse, hashlib, os, time, urllib.request
+from pathlib import Path
 import numpy as np
-from common import PRETRAINED, ENC_RAW, ENC_FEAT, TOKENS
+from common import PRETRAINED, ENC_RAW, ENC_FEAT, TOKENS, ROOT, find_ffmpeg
 
+FFMPEG_URL = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
 FACE_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
 HF = "https://huggingface.co/eschmechel/auto-avsr-lrs3-vsr-int8-onnx/resolve/main/"
 SHA = "da02d72ee472eb3d7d50f7dd309bfe81973acb4cac8bb770dd86aa97872f195b"
@@ -25,6 +27,25 @@ def download():
         print("downloading face_landmarker.task"); urllib.request.urlretrieve(FACE_URL, PRETRAINED / "face_landmarker.task")
     h = hashlib.sha256(ENC_RAW.read_bytes()).hexdigest()
     assert h == SHA, f"sha256 mismatch {h}"
+    get_ffmpeg()
+
+
+def get_ffmpeg():
+    """Windows only: if ffmpeg and ffprobe are not found, fetch a build into resources/bin (about 115 MB)."""
+    if os.name != "nt" or (find_ffmpeg() and find_ffmpeg("ffprobe")):
+        return
+    import tempfile, zipfile
+    dest = ROOT / "resources" / "bin"
+    dest.mkdir(parents=True, exist_ok=True)
+    print("downloading ffmpeg (about 115 MB)")
+    with tempfile.TemporaryDirectory() as tmp:
+        z = Path(tmp) / "ffmpeg.zip"
+        urllib.request.urlretrieve(FFMPEG_URL, z)
+        with zipfile.ZipFile(z) as zf:
+            for n in zf.namelist():
+                if n.endswith(("/bin/ffmpeg.exe", "/bin/ffprobe.exe")):
+                    (dest / Path(n).name).write_bytes(zf.read(n))
+    print("ffmpeg ->", dest)
 
 
 def patch():

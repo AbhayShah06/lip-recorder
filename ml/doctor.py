@@ -131,6 +131,10 @@ def c_python(ctx):
 def c_venv(ctx):
     vp = ML / ".venv" / "Scripts" / "python.exe"
     in_venv = sys.prefix != getattr(sys, "base_prefix", sys.prefix)
+    exe = os.path.normcase(os.path.abspath(sys.executable))
+    app_py = os.environ.get("LIP_ENGINE_PY")
+    if (app_py and os.path.normcase(os.path.abspath(app_py)) == exe) or "lip-recorder-engine" in exe:
+        return R("ok", "running inside the app's own Python engine")   # installed app: no ml/.venv by design
     if not vp.exists():
         return R("fail", f"{vp} not found.", "Create it: python -m venv ml\\.venv && ml\\.venv\\Scripts\\pip install -r ml\\requirements.txt")
     if not in_venv:

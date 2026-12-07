@@ -110,3 +110,5 @@ document.addEventListener('DOMContentLoaded', function () {
 window.AX.more = function (el, root, fn) {
   var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) fn(); }, { root: root || null, rootMargin: '200px' }); io.observe(el); return io;
 };
+/* update banner and "Check for updates" line (public/update.js, backed by /api/update/*) */
+if (location.pathname !== '/onboarding.html') { var updS = document.createElement('script'); updS.src = '/update.js'; document.head.appendChild(updS); }
