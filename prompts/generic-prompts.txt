@@ -1,0 +1,64 @@
+# Generic prompts: things people say to an AI assistant. Safe for cloud use.
+Write a Python function that removes duplicate items from a list while keeping the original order.
+Can you explain the difference between a process and a thread?
+Summarise this article in three bullet points.
+Draft a polite email asking my landlord to fix the heating.
+Plan a three day trip to Lisbon on a moderate budget.
+What is the capital of Australia?
+Why is my React component re-rendering on every keystroke?
+Convert this JSON into a CSV file.
+Give me five names for a coffee shop that also sells books.
+How many tablespoons are in a quarter cup?
+Rewrite this paragraph so it sounds more professional and less repetitive.
+Help me write a cover letter for a junior data analyst position.
+Explain how compound interest works with a simple example.
+What does this error mean: cannot read properties of undefined?
+Create a weekly meal plan that is high in protein and takes under thirty minutes per dinner.
+Translate the following sentence into Spanish and French.
+Write a SQL query that returns the top ten customers by total order value.
+What are the pros and cons of working remotely?
+Proofread this message and fix any grammar mistakes.
+Suggest a morning routine that helps me focus before work.
+How do I undo my last git commit without losing the changes?
+Turn these meeting notes into a short list of action items with owners.
+Explain recursion to a ten year old.
+When did the Berlin Wall fall?
+Write a regular expression that matches a valid email address.
+Give me a quick workout I can do in a small apartment with no equipment.
+Compare PostgreSQL and MongoDB for a small web application.
+Write a thank you note to a colleague who covered my shift.
+How long should I boil an egg for a runny yolk?
+Outline a presentation about renewable energy for a general audience.
+Why does my sourdough starter smell like nail polish remover?
+Refactor this function to make it easier to read and test.
+What is the difference between affect and effect?
+Draft a short announcement for a team lunch next Friday.
+Help me prioritise these tasks: invoices, website bug, call with a client, and laundry.
+Explain what an API is without using technical jargon.
+Write a bash script that renames all the files in a folder to lowercase.
+What is a good way to learn touch typing quickly?
+Summarise the main causes of the French Revolution.
+Generate ten interview questions for a product manager role.
+How do I center a div both horizontally and vertically?
+Write a short, friendly reminder about an unpaid invoice.
+What should I pack for a week of hiking in Scotland in October?
+Explain the difference between machine learning and deep learning.
+Create a study schedule for an exam in four weeks.
+How far is the moon from the earth?
+Rewrite this sentence to be shorter: due to the fact that it was raining, we decided to stay inside.
+Write unit tests for a function that adds two numbers and handles invalid input.
+Brainstorm some ideas for a birthday gift for my dad who likes fishing.
+What are some polite ways to decline a meeting invitation?
+Explain how a hash table works and why lookups are fast.
+Give me a one paragraph summary of the plot of Hamlet.
+How do I make my laptop battery last longer?
+Write a LinkedIn post announcing that I started a new job.
+What is the best way to split a restaurant bill among six people?
+Walk me through setting up a Node project with TypeScript and a linter.
+Draft an out of office message for two weeks of annual leave.
+Is it better to rent or buy a home in the long run?
+Explain what inflation is and how it affects everyday prices.
+Help me come up with a catchy title for a blog post about productivity.
+Write a haiku about Monday mornings.
+What is the time complexity of binary search, and why?
+Please check this paragraph and tell me whether the tone is too aggressive.

@@ -1,0 +1,47 @@
+{
+ "generated": "2026-12-03 09:51:24",
+ "note": "trust-on-first-use; refresh with `python ml/doctor.py --update-checksums`",
+ "files": {
+  "face_landmarker.task": {
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+   "size": 3758596,
+   "upstream": {
+    "md5": "b0e7274907a1644404fef66b28dd6d85",
+    "size": 3758596,
+    "source": "storage.googleapis.com/mediapipe-models/... (x-goog-hash md5)"
+   }
+  },
+  "lipread_ctc.int8.onnx": {
+   "sha256": "da02d72ee472eb3d7d50f7dd309bfe81973acb4cac8bb770dd86aa97872f195b",
+   "size": 203357712,
+   "upstream": {
+    "sha256": "da02d72ee472eb3d7d50f7dd309bfe81973acb4cac8bb770dd86aa97872f195b",
+    "size": 203357712,
+    "source": "huggingface.co/eschmechel/auto-avsr-lrs3-vsr-int8-onnx (LFS sha256)"
+   }
+  },
+  "lipread_enc.onnx": {
+   "sha256": "955182891c3faf6bb536ed6579ff0dfcf087fa9c78db7f0ec09c58c06490ab17",
+   "size": 203357834,
+   "derived_from": "lipread_ctc.int8.onnx"
+  },
+  "quantization.json": {
+   "sha256": "778df1101ef3b09ddc9e81c65f89e86d0034ee9027ebe581421e7a2549911b0a",
+   "size": 1183,
+   "upstream": {
+    "git_blob_sha1": "466e44066304a1d2bd1dba1b4c67fd48a3d6c076",
+    "size": 1183,
+    "source": "huggingface.co/eschmechel/auto-avsr-lrs3-vsr-int8-onnx (git blob id)"
+   }
+  },
+  "tokens.json": {
+   "sha256": "97f0f20cfebadaf51f7cdb9e7a26835fa0fbd6a956701434e899a4f9934d979c",
+   "size": 78452,
+   "upstream": {
+    "git_blob_sha1": "d8b1a791d149559afe4b8bb5ccb68947539bbd6f",
+    "size": 78452,
+    "source": "huggingface.co/eschmechel/auto-avsr-lrs3-vsr-int8-onnx (git blob id)"
+   }
+  }
+ }
+}

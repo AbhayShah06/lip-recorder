@@ -1,0 +1,214 @@
+#T what's the weather like in {}
+#T come to {}
+#T i am flying to {} on monday
+#T my cousin lives in {}
+new york
+los angeles
+chicago
+houston
+phoenix
+philadelphia
+san antonio
+san diego
+dallas
+san jose
+austin
+jacksonville
+fort worth
+columbus
+charlotte
+san francisco
+indianapolis
+seattle
+denver
+washington
+boston
+el paso
+nashville
+detroit
+oklahoma city
+portland
+las vegas
+memphis
+louisville
+baltimore
+milwaukee
+albuquerque
+tucson
+fresno
+sacramento
+mesa
+kansas city
+atlanta
+omaha
+colorado springs
+raleigh
+miami
+virginia beach
+oakland
+minneapolis
+tulsa
+tampa
+arlington
+new orleans
+wichita
+cleveland
+bakersfield
+honolulu
+anaheim
+aurora
+santa ana
+st louis
+riverside
+corpus christi
+lexington
+pittsburgh
+anchorage
+stockton
+cincinnati
+saint paul
+greensboro
+toledo
+newark
+plano
+henderson
+lincoln
+orlando
+jersey city
+chula vista
+buffalo
+fort wayne
+chandler
+st petersburg
+laredo
+durham
+madison
+lubbock
+winston salem
+garland
+glendale
+hialeah
+reno
+baton rouge
+irvine
+chesapeake
+scottsdale
+north las vegas
+fremont
+gilbert
+san bernardino
+boise
+birmingham
+rochester
+richmond
+spokane
+des moines
+montgomery
+modesto
+fayetteville
+tacoma
+shreveport
+fontana
+oxnard
+aurora
+moreno valley
+akron
+yonkers
+columbus
+augusta
+little rock
+amarillo
+mobile
+grand rapids
+salt lake city
+huntsville
+tallahassee
+knoxville
+worcester
+providence
+brownsville
+santa clarita
+overland park
+garden grove
+chattanooga
+oceanside
+fort lauderdale
+rancho cucamonga
+santa rosa
+vancouver
+sioux falls
+ontario
+mckinney
+elk grove
+pembroke pines
+salem
+corona
+eugene
+palm springs
+savannah
+charleston
+asheville
+santa barbara
+napa
+sedona
+key west
+cape cod
+hartford
+new haven
+burlington
+albany
+syracuse
+harrisburg
+annapolis
+dover
+trenton
+concord
+manchester
+portland maine
+fargo
+billings
+cheyenne
+santa fe
+las cruces
+juneau
+toronto
+montreal
+vancouver
+calgary
+edmonton
+ottawa
+winnipeg
+quebec city
+hamilton
+kitchener
+london
+victoria
+halifax
+oshawa
+windsor
+saskatoon
+regina
+st johns
+barrie
+kelowna
+abbotsford
+sherbrooke
+guelph
+kingston
+moncton
+fredericton
+saint john
+charlottetown
+thunder bay
+sudbury
+whitehorse
+yellowknife
+iqaluit
+mississauga
+brampton
+markham
+vaughan
+waterloo
+niagara falls
+banff
+whistler

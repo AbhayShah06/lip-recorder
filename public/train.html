@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Train - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<script src="/words.js"></script>
+<script src="/flow.js"></script>
+<script src="/ai.js"></script>
+<style>
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s5);max-width:1200px;margin:0 auto;align-items:start}
+@media (max-width:1100px){.tgrid{grid-template-columns:minmax(0,1fr) 260px;gap:var(--s4)}}
+@media (max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.prog .line{display:flex;align-items:baseline;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s3)}
+.prog .n{font:var(--w6) var(--fs-l) var(--display)}.prog .n small{font:var(--w4) var(--fs-m) var(--font);color:var(--mu)}
+.prog .rd{margin-left:auto}
+.modebar{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r2);border:1px solid var(--bd2);font:var(--w6) var(--fs-m) var(--font);background:var(--surface)}
+.modebar.silent{border-color:var(--red);color:var(--red)}
+.modebar .ico{width:20px;height:20px}
+#stage{padding:0;position:relative;overflow:hidden}
+#stage.rec{border-color:var(--red)}
+#queue{height:340px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+#queue::-webkit-scrollbar{display:none}
+#queue.lock{overflow-y:hidden}
+.qs{height:140px}
+.qi{scroll-snap-align:center;scroll-snap-stop:always;padding:var(--s4) var(--s6);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--s2);
+  font:var(--w6) var(--fs-xl)/1.25 var(--display);transition:opacity var(--t),transform var(--t);transform-origin:center;opacity:.3;transform:scale(.75);cursor:pointer}
+.qi.long{font-size:var(--fs-l);line-height:1.4}
+.qi.cur{opacity:1;transform:none;cursor:default}
+.qi .chip{font-size:var(--fs-s)}
+.beat{padding:var(--s3) var(--s4) var(--s4);color:var(--mu);text-align:center;border-top:1px solid var(--bd)}
+.beat b{color:var(--tx);font-weight:var(--w6)}
+.ctrl{display:flex;align-items:center;gap:var(--s3);justify-content:center;flex-wrap:wrap}
+.ctrl .mid{text-align:center;flex:0 0 210px;width:210px;overflow:hidden}
+.ctrl .mid>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#state{font:var(--w6) var(--fs-m) var(--font)}
+#timer{font:var(--w4) var(--fs-s) var(--mono);color:var(--mu)}
+.ctrl button.sq{flex-direction:column;gap:var(--s1);flex:0 0 84px;width:84px;min-width:84px;padding:var(--s2) 0}
+.ctrl .recbtn{flex:0 0 64px}
+.sidecard{display:flex;flex-direction:column;gap:var(--s4)}
+.popwrap{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + var(--s2));width:min(380px,calc(100vw - 48px));z-index:6;background:var(--surface);border:1px solid var(--bd2);border-radius:var(--r2);padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pop .row{flex-wrap:nowrap;align-items:center}
+.opts{display:flex;flex-direction:column;gap:var(--s2)}
+.keyrow{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s3);align-items:center;font-size:var(--fs-s);color:var(--mu)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top always"><h1 class="top-title">Train</h1><span class="meta">Mouth each phrase on screen, one after another</span><span class="grow"></span>
+ <div class="actions"><label class="inline" title="Space starts a run. Space or Enter finishes a take and the next phrase starts after a 1 second beat. Esc ends the run."><input type="checkbox" id="flowTog"> Flow mode</label>
+  <span class="popwrap"><button id="btnWords" type="button" aria-expanded="false" aria-controls="wordPop" title="Add your own words (W)">+ Words</button>
+   <div class="pop hidden" id="wordPop" role="dialog" aria-modal="false" aria-labelledby="wpT">
+    <b id="wpT">Add words</b>
+    <div class="row"><input id="wpIn" aria-label="Words to add, separated by commas" placeholder="e.g. Pied Piper, Kubernetes" maxlength="600" autocomplete="off"><button class="primary" id="wpAdd" type="button">Add</button></div>
+    <label class="inline"><input type="checkbox" id="wpMk" checked> Also add a practice phrase for each new word</label>
+    <hr style="border:0;border-top:1px solid var(--bd);margin:var(--s3) 0">
+    <b>Add whole sentences</b>
+    <textarea id="spIn" rows="4" aria-label="Sentences to add, one per line" placeholder="Paste sentences you really say, one per line" maxlength="40000"></textarea>
+    <div class="row"><button class="primary" id="spAdd" type="button">Add sentences</button><button class="quiet" id="spCopy" type="button" title="Copies a prompt you can paste into any AI chat; it writes sentences in your voice">Copy a prompt for my AI</button></div>
+    <div class="row" style="justify-content:space-between"><span class="meta" id="wpMsg" role="status" aria-live="polite">Esc closes. No retraining needed.</span><button class="quiet" id="wpDone" type="button">Done</button></div>
+   </div></span>
+  <span class="seg" id="tags" role="group" aria-label="Privacy tag" title="local-only never leaves this PC"><button data-tag="local-only">local-only</button><button data-tag="cloud-safe">cloud-safe</button></span></div></header>
+<div class="banner-x" id="srvBanner" role="alert">Server unreachable. Retrying automatically.</div>
+<main class="content" id="main">
+<div class="tgrid">
+ <section class="stack">
+  <div class="prog card" id="progCard">
+   <div class="line"><span class="n"><span id="pn">0</span> <small>/ <span id="pt">0</span></small></span><span class="meta" id="pmin">0.0 min recorded</span><span class="meta" id="runN" aria-live="polite"></span><span class="chip plain rd" id="rnd"></span></div>
+   <div class="bar" role="progressbar" aria-label="Phrase progress" id="pbarw" aria-valuemin="0" aria-valuemax="100"><i id="pbar"></i></div>
+  </div>
+  <div class="modebar silent" id="modebar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></svg><span id="modeTxt">Mouth the phrase silently. No sound.</span></div>
+  <div class="card" id="stage">
+   <div id="queue" tabindex="0" aria-label="Phrase queue. Use arrow keys or scroll to change the phrase." aria-live="polite"></div>
+   <div class="beat" id="beat"><b>Mouth closed for a beat</b> before you start and again after you finish, then press Space.</div>
+  </div>
+  <div class="ctrl card">
+   <button class="sq" id="bBack"><span>Back</span><kbd>B</kbd></button>
+   <button class="recbtn" id="btnRec" aria-label="Start recording"><svg class="cd" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39" fill="none" stroke="var(--bd2)" stroke-width="3"/><circle id="cdArc" cx="42" cy="42" r="39" fill="none" stroke="var(--tx)" stroke-width="3" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="0"/></svg><span class="cdn" id="cdn"></span></button>
+   <button class="sq" id="bSkip"><span>Skip</span><kbd>S</kbd></button>
+   <div class="mid"><div id="state" aria-live="polite">Ready</div><div id="timer">Press Space to start</div></div>
+   <button class="sq" id="bRedo" disabled><span>Redo last</span><kbd>R</kbd></button>
+   <button class="sq" id="bPause" disabled><span>Pause</span><kbd>P</kbd></button>
+  </div>
+ </section>
+ <aside class="stack" aria-label="Camera">
+  <div class="pv" id="pv">
+   <video id="vid" autoplay muted playsinline aria-label="Camera preview"></video>
+   <svg class="guide" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
+    <ellipse cx="80" cy="43" rx="23" ry="32" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5" stroke-dasharray="2.5 2"/>
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#fff" stroke-opacity=".8" stroke-width=".45" stroke-dasharray="2 1.5"/>
+   </svg>
+   <div class="recdot" id="recDot"><i></i><span id="recT">REC</span></div>
+   <div class="camerr" id="camErr" role="alert"><svg class="ico" viewBox="0 0 24 24"><path d="M2 2l20 20M9.5 5H14a2 2 0 0 1 2 2v3.5M16 10l5-3v10M4.5 6.5A2 2 0 0 0 3 8v8a2 2 0 0 0 2 2h9"/></svg><div><b>Camera error</b><div id="camErrMsg" class="meta"></div></div><button id="btnRetry">Retry</button></div>
+  </div>
+  <div class="meta" id="faceTip">Face the screen, like you will in public. Small natural head movement is fine.</div>
+  <div class="card sidecard">
+   <div><div class="mt"><span>Brightness <span id="brVal"></span></span><span id="warnB" class="warn"></span></div><div class="bar" role="progressbar" aria-label="Brightness" aria-valuemin="0" aria-valuemax="255" id="brW"><i id="brBar"></i></div></div>
+   <div id="micMeter" class="hidden"><div class="mt"><span>Mic level</span><span id="dbVal"></span></div><div class="bar" role="progressbar" aria-label="Mic level"><i id="micBar"></i></div></div>
+   <label>Camera<select id="selCam"></select></label>
+   <div class="opts"><label>Countdown<select id="selCd"><option value="0">None</option><option value="1">1 second</option><option value="2">2 seconds</option><option value="3">3 seconds</option></select></label>
+   <label class="inline"><input type="checkbox" id="autoTog"> Auto-finish when I stop moving my lips (beta)</label></div>
+   <div class="keyrow"><kbd>Space</kbd><span>start (short countdown) or stop</span><kbd>S</kbd><span>skip phrase (also Down)</span><kbd>B</kbd><span>previous phrase (also Up)</span><kbd>R</kbd><span>redo last take (to trash)</span><kbd>P</kbd><span>pause / resume the flow</span><kbd>Enter</kbd><span>flow: done, next phrase</span><kbd>Esc</kbd><span>cancel countdown / end flow</span><kbd>W</kbd><span>add a word</span></div>
+  </div>
+ </aside>
+</div>
+<div data-ai="phrases,words,accuracy" style="max-width:760px;margin:var(--s5) auto 0"></div>
+</main>
+</div>
+</div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const { toast, store, api, fmt } = AX;
+const $ = id => document.getElementById(id);
+const SET = 'silent-training', WIN = 8, FLOW = window.AXFlow;
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const T = { slug: 'default', spoken: false, entries: [], rounds: [], total: 0, abs: 0, winCenter: 0, tag: 'local-only', stream: null, vTrack: null, rec: null, take: null,
+  state: 'idle', paused: false, cancel: false, cd: 1, flow: true, auto: false, roll: { active: false, n: 0 }, pend: null, generic: [], startPos: 0, pendingSync: false, popFrom: null, bright: 0, last: null, setMin: 0, tick: null, ctx: null, analyser: null, abuf: null, peak: -Infinity, scrolling: false };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const words = s => s.trim().split(/\s+/).length;
+const mod = (a, n) => ((a % n) + n) % n;
+const key = k => k + '.' + T.slug;
+
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(arr, rnd) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+const BUCKETS = [['Short phrases', 0, 5], ['Medium phrases', 6, 10], ['Longer phrases', 11, 20], ['Long sentences', 21, 999]];
+const bucket = p => { const w = words(p); return (BUCKETS.find(b => w >= b[1] && w <= b[2]) || BUCKETS[3])[0]; };
+function seededOrder(generic, personal) {
+  let seed = parseInt(store.get(key('train.seed'), ''), 10);
+  if (!seed) { seed = Math.floor(Math.random() * 2 ** 31) + 1; store.set(key('train.seed'), seed); }
+  const rnd = mulberry(seed), out = shuffle(personal.slice(), rnd).map(t => ({ text: t, yours: true }));
+  BUCKETS.forEach(([name]) => shuffle(generic.filter(p => bucket(p) === name), rnd).forEach(t => out.push({ text: t, yours: false })));
+  return out;
+}
+function setEntries(entries) {
+  T.entries = entries; T.total = entries.length; T.rounds = [];
+  entries.forEach((e, i) => { const l = e.yours ? 'Yours' : bucket(e.text), r = T.rounds[T.rounds.length - 1]; if (r && r.label === l) r.end = i + 1; else T.rounds.push({ label: l, start: i, end: i + 1 }); });
+}
+const saveOrder = () => { store.set(key('train.order'), JSON.stringify(T.entries.map(e => [e.text, e.yours ? 1 : 0]))); store.set(key('train.v'), T.total); };
+// Order is persisted (additive), so phrases added later by My words slot in after the current one and the position never resets.
+function build(generic, personal) {
+  T.generic = generic;
+  const v = parseInt(store.get(key('train.v'), ''), 10), p0 = parseInt(store.get(key('train.pos'), '0'), 10) || 0;
+  let saved = null; try { const o = JSON.parse(store.get(key('train.order'), 'null')); if (Array.isArray(o) && o.length) saved = o.map(x => ({ text: x[0], yours: !!x[1] })); } catch (e) {}
+  if (!saved && v > 0) { const n = v - generic.length; if (n >= 0 && n <= personal.length) { const o = seededOrder(generic, personal.slice(0, n)); if (o.length === v) saved = o; } }
+  if (saved) { const r = FLOW.reconcile(saved, Math.max(0, Math.min(p0, saved.length - 1)), generic, personal); setEntries(r.entries); T.startPos = r.pos; }
+  else { setEntries(seededOrder(generic, personal)); T.startPos = 0; }
+  saveOrder();
+}
+async function syncPersonal() {
+  if (!T.total) return;
+  if (T.state !== 'idle') { T.pendingSync = true; return; }
+  let info; try { info = await api('/api/profile'); } catch (e) { return; }
+  if (T.state !== 'idle') { T.pendingSync = true; return; }
+  const r = FLOW.reconcile(T.entries, idx(T.abs), T.generic, info.personal || []);
+  if (!r.inserted && r.entries.length === T.total) return;
+  const lap = Math.floor(T.abs / T.total); setEntries(r.entries); T.abs = lap * T.total + r.pos;
+  store.set(key('train.pos'), r.pos); saveOrder(); buildQueue(T.abs); progress(); setUI();
+  if (r.inserted) toast(r.inserted + (r.inserted === 1 ? ' new phrase comes' : ' new phrases come') + ' next.', 'ok', 3000);
+}
+const idx = (abs) => mod(abs, T.total);
+const roundOf = (abs) => T.rounds.find(r => idx(abs) >= r.start && idx(abs) < r.end) || T.rounds[0];
+
+/* ---------- queue scroller (native scroll + CSS scroll-snap) ---------- */
+function qItem(abs) {
+  const e = T.entries[idx(abs)], d = document.createElement('div'); d.className = 'qi' + (words(e.text) > 10 ? ' long' : ''); d.dataset.abs = abs;
+  if (e.yours) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = 'Yours'; d.appendChild(c); }
+  const t = document.createElement('span'); t.textContent = e.text; d.appendChild(t);
+  d.onclick = () => { if (T.state === 'idle' && abs !== T.abs) setPos(abs, true); };
+  return d;
+}
+function buildQueue(center) {
+  const q = $('queue'); q.innerHTML = ''; T.winCenter = center;
+  const sp = () => { const s = document.createElement('div'); s.className = 'qs'; s.setAttribute('aria-hidden', 'true'); return s; };
+  q.appendChild(sp());
+  for (let a = center - WIN; a <= center + WIN; a++) q.appendChild(qItem(a));
+  q.appendChild(sp());
+  centerOn(center, false); styleQueue();
+}
+function itemEl(abs) { return $('queue').querySelector('[data-abs="' + abs + '"]'); }
+function centerOn(abs, smooth) {
+  const q = $('queue'), it = itemEl(abs); if (!it) return;
+  q.scrollTo({ top: it.offsetTop - (q.clientHeight - it.offsetHeight) / 2, behavior: smooth && !RM.matches ? 'smooth' : 'auto' });
+}
+function nearest() {
+  const q = $('queue'), mid = q.scrollTop + q.clientHeight / 2; let best = null, bd = Infinity;
+  q.querySelectorAll('.qi').forEach(it => { const d = Math.abs(it.offsetTop + it.offsetHeight / 2 - mid); if (d < bd) { bd = d; best = it; } });
+  return best ? parseInt(best.dataset.abs, 10) : T.abs;
+}
+let raf = 0;
+function styleQueue() {
+  const q = $('queue'), mid = q.scrollTop + q.clientHeight / 2, n = nearest();
+  q.querySelectorAll('.qi').forEach(it => {
+    const d = Math.min(1, Math.abs(it.offsetTop + it.offsetHeight / 2 - mid) / (q.clientHeight / 2));
+    it.classList.toggle('cur', parseInt(it.dataset.abs, 10) === n);
+  });
+}
+let settleT = 0;
+function settle() {
+  clearTimeout(settleT);
+  if (T.state !== 'idle') return;
+  const a = nearest(); if (a === T.abs) return;
+  setPos(a, false, true);
+}
+$('queue').addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(styleQueue); clearTimeout(settleT); settleT = setTimeout(settle, 140); }, { passive: true });
+$('queue').addEventListener('scrollend', settle);
+
+function setPos(abs, smooth, fromScroll) {
+  if (T.state !== 'idle' && !T.allowMove) return;
+  const prev = T.abs; T.abs = abs; store.set(key('train.pos'), idx(abs)); store.set(key('train.v'), T.total);
+  if (Math.floor(abs / T.total) !== Math.floor(prev / T.total) && abs > prev) toast('You reached the end of the list. Starting another pass from the top.', '', 4000);
+  else if (abs > prev && roundOf(abs) !== roundOf(prev)) toast('Next set: ' + roundOf(abs).label, '', 3000);
+  if (!itemEl(abs) || Math.abs(abs - T.winCenter) > WIN - 3) { if (!fromScroll) buildQueue(abs); else { const q = $('queue'); buildQueue(abs); } }
+  else if (!fromScroll) centerOn(abs, smooth);
+  styleQueue(); progress(); setUI();
+}
+function progress() {
+  const r = roundOf(T.abs);
+  $('pt').textContent = T.total; $('pn').textContent = idx(T.abs) + 1; $('rnd').textContent = r ? r.label : '';
+  const pct = (idx(T.abs) / T.total) * 100; $('pbar').style.width = pct + '%'; $('pbarw').setAttribute('aria-valuenow', Math.round(pct));
+  $('pmin').textContent = T.setMin.toFixed(1) + ' min recorded';
+  $('runN').textContent = T.roll.active || T.roll.n ? 'This run: ' + T.roll.n + (T.roll.n === 1 ? ' take' : ' takes') : '';
+}
+const inRun = () => T.roll.active && (T.state === 'rec' || T.state === 'beat');
+const move = (d) => { if (T.state === 'idle') { settle(); setPos(T.abs + d, true); } else if (inRun()) rollAct(d < 0 ? 'back' : 'skip'); };
+function togglePause() {
+  if (!T.roll.active) return;
+  T.paused = !T.paused;
+  if (T.paused && T.state === 'rec') toast('Pausing after this take. Press P or Space to resume.', '', 3000);
+  setUI();
+}
+
+function setUI() {
+  const st = T.state, b = $('btnRec');
+  b.classList.toggle('on', st === 'rec'); b.classList.toggle('count', st === 'count' || st === 'beat');
+  b.disabled = st === 'saving' || !T.stream; b.setAttribute('aria-label', st === 'rec' ? 'Stop recording' : st === 'count' || st === 'beat' ? 'Cancel countdown' : 'Start recording');
+  $('stage').classList.toggle('rec', st === 'rec'); $('queue').classList.toggle('lock', st !== 'idle');
+  $('state').textContent = { idle: 'Ready', count: 'Get ready', beat: 'Next phrase', rec: 'Recording', saving: 'Saving...' }[st];
+  if (st === 'idle') $('timer').textContent = T.stream ? (T.flow ? 'Press Space to start a run' : 'Press Space to start') : 'Waiting for camera';
+  $('bBack').disabled = $('bSkip').disabled = !(st === 'idle' || inRun());
+  $('bPause').disabled = !T.roll.active || st === 'saving' || st === 'idle'; $('bPause').firstChild.textContent = T.paused ? 'Resume' : 'Pause';
+  $('bRedo').disabled = st !== 'idle' || !T.last;
+  $('selCam').disabled = $('selCd').disabled = $('flowTog').disabled = st !== 'idle';
+  $('recDot').style.display = st === 'rec' ? 'flex' : 'none';
+  document.querySelectorAll('#tags button').forEach(x => { const on = x.dataset.tag === T.tag; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); x.disabled = st !== 'idle'; });
+}
+
+/* ---------- camera / mic ---------- */
+function errText(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Camera permission denied. Allow camera access for this app, then Retry.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return 'No camera found. Plug one in and Retry.';
+  if (n === 'NotReadableError' || n === 'TrackStartError') return 'Camera is in use by another app. Close it and Retry.';
+  return (n ? n + ': ' : '') + ((e && e.message) || String(e));
+}
+async function startStream() {
+  if (T.state !== 'idle') return;
+  $('camErr').style.display = 'none'; stopStream();
+  const cam = store.get('cam', '');
+  const mk = (id) => ({ audio: T.spoken ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false } : false, video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, id ? { deviceId: { exact: id } } : {}) });
+  let st;
+  try {
+    try { st = await navigator.mediaDevices.getUserMedia(mk(cam)); }
+    catch (e) { if (cam && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) st = await navigator.mediaDevices.getUserMedia(mk('')); else throw e; }
+  } catch (e) { $('camErrMsg').textContent = errText(e); $('camErr').style.display = 'flex'; setUI(); return; }
+  T.stream = st; T.vTrack = st.getVideoTracks()[0]; $('vid').srcObject = st;
+  if (T.spoken && st.getAudioTracks().length) try {
+    T.ctx = T.ctx || new AudioContext(); const src = T.ctx.createMediaStreamSource(st); T.analyser = T.ctx.createAnalyser(); T.analyser.fftSize = 2048; T.abuf = new Float32Array(2048); src.connect(T.analyser); T.ctx.resume().catch(() => {});
+  } catch (e) {}
+  st.getTracks().forEach(t => t.addEventListener('ended', () => { if (T.stream === st && T.state === 'idle') { T.stream = null; toast('Camera disconnected', 'err'); setUI(); } }));
+  let devs = []; try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const sel = $('selCam'); sel.innerHTML = ''; const cur = T.vTrack.getSettings().deviceId;
+  devs.filter(d => d.kind === 'videoinput').forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'camera ' + (i + 1); if (d.deviceId === cur) o.selected = true; sel.appendChild(o); });
+  setUI();
+}
+function stopStream() { if (T.stream) T.stream.getTracks().forEach(t => t.stop()); T.stream = null; T.vTrack = null; T.analyser = null; }
+const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36; const cx = cv.getContext('2d', { willReadFrequently: true });
+setInterval(() => {
+  const v = $('vid'); if (!T.stream || v.readyState < 2) return;
+  try {
+    cx.drawImage(v, 0, 0, 64, 36); const d = cx.getImageData(0, 0, 64, 36).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const avg = s / (d.length / 4); T.bright = avg;
+    if (T.take && T.rec) { T.take.bSum += avg; T.take.bN++; }
+    $('brVal').textContent = Math.round(avg) + '/255'; $('brBar').style.width = avg / 255 * 100 + '%'; $('brW').setAttribute('aria-valuenow', Math.round(avg));
+    $('brBar').style.background = avg < 60 || avg > 200 ? 'var(--amber)' : 'var(--green)';
+    $('warnB').textContent = avg < 60 ? 'too dark' : avg > 200 ? 'overexposed' : '';
+  } catch (e) {}
+}, 250);
+setInterval(() => {
+  if (!T.spoken || !T.analyser) return; T.analyser.getFloatTimeDomainData(T.abuf);
+  let p = 0; for (let i = 0; i < T.abuf.length; i++) { const a = Math.abs(T.abuf[i]); if (a > p) p = a; }
+  const db = p > 0 ? Math.max(-100, 20 * Math.log10(p)) : -100; if (T.rec && db > T.peak) T.peak = db;
+  $('dbVal').textContent = (db <= -100 ? '-inf' : db.toFixed(1)) + ' dBFS'; $('micBar').style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+  $('micBar').style.background = db > -3 ? 'var(--red)' : db > -12 ? 'var(--amber)' : 'var(--green)';
+}, 60);
+
+/* ---------- recording ---------- */
+function pickMime() { for (const m of T.spoken ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} } return ''; }
+async function onSpace() {
+  if (T.paused && T.roll.active) { togglePause(); return; }
+  if (T.state === 'rec') return stopRec();
+  if (T.state === 'count' || T.state === 'beat') { T.cancel = true; T.roll.active = false; return; }
+  if (T.state !== 'idle') return;
+  if (!T.stream) { toast('No camera stream yet. Fix the camera error first.', 'err'); return; }
+  if (T.ctx && T.ctx.state === 'suspended') T.ctx.resume().catch(() => {});
+  settle(); T.roll = { active: T.flow, n: 0 }; T.state = 'count'; T.cancel = false; setUI();
+  const arc = $('cdArc'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 0; void arc.getBoundingClientRect();
+  arc.style.transition = 'stroke-dashoffset ' + T.cd + 's linear'; arc.style.strokeDashoffset = 245;
+  for (let i = T.cd; i > 0 && !T.cancel; i--) { $('cdn').textContent = i; $('timer').textContent = 'Starting in ' + i; await sleep(1000); }
+  if (T.cancel) { T.cancel = false; T.state = 'idle'; T.roll.active = false; setUI(); return; }
+  await beginTake();
+}
+async function beginTake() {
+  const abs = T.abs, phrase = T.entries[idx(abs)].text, mime = pickMime(), o = { videoBitsPerSecond: 6000000 }; if (mime) o.mimeType = mime;
+  let rec; try { rec = new MediaRecorder(T.stream, o); } catch (e) { try { rec = new MediaRecorder(T.stream); } catch (e2) { toast('MediaRecorder failed: ' + e2.message, 'err'); T.state = 'idle'; T.roll.active = false; setUI(); return; } }
+  const s = T.vTrack.getSettings(), at = T.stream.getAudioTracks()[0];
+  const meta = { type: T.spoken ? 'spoken-scripted' : 'silent-scripted', tag: T.tag, prompt_set: SET, prompt_text: phrase, audio: T.spoken, mic: { label: at ? at.label : '' },
+    camera: { label: T.vTrack.label, width: s.width || 0, height: s.height || 0, frameRate: s.frameRate ? Math.round(s.frameRate * 10) / 10 : 0 },
+    mime: rec.mimeType || mime || 'default', notes: '', lighting: store.get('light', 'window'), location: store.get('loc', 'desk'), app_version: '0.2.0', label_source: 'script', personal: T.entries[idx(abs)].yours };
+  T.state = 'saving'; setUI();
+  let id; try { id = (await api('/api/take/start', { method: 'POST', json: meta })).id; }
+  catch (e) { T.state = 'idle'; T.roll.active = false; setUI(); toast('Could not start take: ' + e.message, 'err'); return; }
+  const K = { id, abs, q: Promise.resolve(), failed: false, err: '', bSum: T.bright, bN: 1, t0: 0, dur: 0, peak: -Infinity };
+  T.take = K; T.rec = rec; T.state = 'rec'; T.peak = -Infinity;
+  rec.ondataavailable = ev => { if (!ev.data || !ev.data.size) return; const blob = ev.data; K.q = K.q.then(async () => { if (K.failed) return; try { await api('/api/take/' + id + '/chunk', { method: 'POST', body: blob }); } catch (e) { K.failed = true; K.err = e.message; toast('Upload failed mid-take: ' + e.message, 'err', 8000); } }); };
+  rec.onerror = ev => { toast('Recorder error: ' + ((ev.error && ev.error.message) || 'unknown'), 'err'); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} };
+  rec.onstop = () => finishTake(K);
+  K.t0 = performance.now(); rec.start(1000); setUI();
+  clearInterval(T.tick); T.tick = setInterval(() => { const sec = (performance.now() - K.t0) / 1000; $('timer').textContent = fmt(sec) + (T.roll.active ? ' · Space or Enter: next' : ' · Space to stop'); $('recT').textContent = 'REC ' + fmt(sec); }, 200);
+}
+function stopRec() {
+  const rec = T.rec, K = T.take; if (!rec) return;
+  K.dur = (performance.now() - K.t0) / 1000; K.peak = T.peak; clearInterval(T.tick);
+  T.rec = null; T.state = 'saving'; setUI();
+  try { rec.stop(); } catch (e) { finishTake(K); }
+}
+async function finishTake(K) {
+  if (K.finished) return; K.finished = true;
+  try { await K.q; } catch (e) {}
+  const body = { duration_s: Math.round(K.dur * 100) / 100, audio: T.spoken, audio_peak_dbfs: T.spoken && K.peak > -Infinity ? Math.round(K.peak * 10) / 10 : null, audio_leak: false, brightness_avg: K.bN ? Math.round(K.bSum / K.bN * 10) / 10 : null };
+  if (K.failed) body.notes = '[upload failed: ' + K.err + ']';
+  try { await api('/api/take/' + K.id + '/finish', { method: 'POST', json: body }); if (!K.failed && !K.after) { T.last = { id: K.id, abs: K.abs, dur: K.dur }; T.setMin += K.dur / 60; T.roll.n++; } }
+  catch (e) { toast('Finish failed: ' + e.message + '. Chunks already sent are on the server.', 'err', 8000); }
+  T.take = null; T.state = 'idle'; setUI();
+  if (K.after && !K.failed) { try { await api('/api/take/' + K.id, { method: 'DELETE' }); toast(K.after === 'back' ? 'Back one phrase. That take was discarded.' : K.after === 'redo' ? 'Take moved to trash. Record the phrase again.' : 'Phrase skipped. Take moved to trash.', '', 2500); } catch (e) { toast('Could not trash the take: ' + e.message, 'err'); } }
+  setPos(K.after === 'redo' ? K.abs : K.after === 'back' ? K.abs - 1 : K.abs + 1, true);
+  if (T.pendingSync) { T.pendingSync = false; await syncPersonal(); }
+  if (T.roll.active) rollNext(); else setUI();
+}
+// Flow mode: a 1 s beat, then the next phrase records automatically. S / R during the beat skip or redo; Space or Esc ends the run.
+async function rollNext() {
+  for (;;) {
+    T.state = 'beat'; T.pend = null; T.cancel = false; setUI();
+    while (T.paused && T.roll.active && !T.cancel && !T.pend) { $('state').textContent = 'Paused'; $('timer').textContent = 'Paused · P or Space to resume · Esc ends the run'; await sleep(100); }
+    $('state').textContent = 'Next phrase';
+    for (let i = 10; i > 0 && T.roll.active && !T.cancel && !T.pend; i--) { $('timer').textContent = 'Next phrase in a moment · P pause · Space to stop'; await sleep(100); }
+    const p = T.pend; T.pend = null;
+    if (!T.roll.active || T.cancel) { T.cancel = false; T.roll.active = false; T.state = 'idle'; setUI(); progress(); return; }
+    if (p === 'skip') { T.state = 'idle'; setPos(T.abs + 1, true); continue; }
+    if (p === 'back') { T.state = 'idle'; setPos(T.abs - 1, true); toast('Back one phrase.', '', 1500); continue; }
+    if (p === 'redo') { T.state = 'idle'; await redo(); continue; }
+    return beginTake();
+  }
+}
+function rollAct(kind) { if (T.state === 'rec' && T.take) { T.take.after = kind; stopRec(); } else if (T.state === 'beat') T.pend = kind; }
+function endRun() {
+  if (T.state === 'rec' && T.roll.active) { T.roll.active = false; stopRec(); toast('Flow ended. Last take saved.', '', 2500); }
+  else if (T.state === 'count' || T.state === 'beat') { T.cancel = true; T.roll.active = false; }
+  T.paused = false; setUI();
+}
+async function redo() {
+  if (T.state !== 'idle' || !T.last) return;
+  const { id, abs, dur } = T.last;
+  try { await api('/api/take/' + id, { method: 'DELETE' }); } catch (e) { toast('Redo failed: ' + e.message, 'err'); return; }
+  T.last = null; T.setMin = Math.max(0, T.setMin - dur / 60); setPos(abs, true);
+  toast('Last take moved to trash. Record the phrase again.', '', 8000, { label: 'Undo', fn: async () => { try { await api('/api/trash/' + id + '/restore', { method: 'POST', json: {} }); T.setMin += dur / 60; progress(); toast('Take restored', 'ok', 2500); } catch (e) { toast('Undo failed: ' + e.message, 'err'); } } });
+}
+async function loadMinutes() { try { const s = await api('/api/takes/summary'); T.setMin = s.by_set[SET] || 0; $('srvBanner').style.display = 'none'; } catch (e) { $('srvBanner').style.display = 'block'; } }
+
+/* ---------- wiring ---------- */
+function typing(t) { return t && (/^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'checkbox')); }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || (e.target.closest && e.target.closest('#wordPop')) || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') { if (!$('wordPop').classList.contains('hidden')) closePop(true); else endRun(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) onSpace(); return; }
+  if (e.key === 'Enter' && !/^(BUTTON|A|SUMMARY|SELECT|INPUT)$/.test(e.target.tagName)) { if (T.state === 'rec') { e.preventDefault(); if (!e.repeat) stopRec(); } return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); move(1); return; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); return; }
+  if (e.repeat) return;
+  const k = e.key.toLowerCase(), inRoll = T.roll.active && (T.state === 'rec' || T.state === 'beat');
+  if (k === 's') { if (inRoll) rollAct('skip'); else move(1); } else if (k === 'b') move(-1); else if (k === 'p') togglePause(); else if (k === 'r') { if (inRoll) rollAct('redo'); else redo(); }
+  else if (k === 'w') { e.preventDefault(); openPop(); }
+});
+/* + Words popover (non-modal): focus moves in, Esc closes and returns focus */
+function openPop() { T.popFrom = document.activeElement; $('wordPop').classList.remove('hidden'); $('btnWords').setAttribute('aria-expanded', 'true'); $('wpIn').focus(); }
+function closePop(restore) {
+  $('wordPop').classList.add('hidden'); $('btnWords').setAttribute('aria-expanded', 'false');
+  if (restore) { const f = T.popFrom && document.contains(T.popFrom) && T.popFrom !== document.body ? T.popFrom : $('btnWords'); f.focus(); }
+  T.popFrom = null;
+}
+async function addFromPop() {
+  const list = AXW.parse($('wpIn').value), msg = $('wpMsg'); if (!list.length) { msg.textContent = 'Type a word or a comma-separated list.'; return; }
+  $('wpAdd').disabled = true;
+  try { const r = await AXW.update(list, [], $('wpMk').checked); msg.textContent = AXW.summary(r); $('wpIn').value = ''; await syncPersonal(); }
+  catch (e) { msg.textContent = 'Could not add: ' + e.message; toast('Could not add words: ' + e.message, 'err'); }
+  $('wpAdd').disabled = false; $('wpIn').focus();
+}
+$('btnWords').onclick = () => { if ($('wordPop').classList.contains('hidden')) openPop(); else closePop(true); };
+$('spAdd').onclick = async () => {
+  const lines = $('spIn').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean), msg = $('wpMsg');
+  if (!lines.length) { msg.textContent = 'Paste one sentence per line.'; return; }
+  $('spAdd').disabled = true;
+  try { const r = await AXW.addPhrases(lines); msg.textContent = 'Added ' + r.added + (r.skipped ? ', skipped ' + r.skipped + ' (too short, too long or already there)' : '') + '. Reload the queue with Ctrl+R if they do not show.'; $('spIn').value = ''; await syncPersonal(); }
+  catch (e) { msg.textContent = 'Could not add: ' + e.message; toast('Could not add sentences: ' + e.message, 'err'); }
+  $('spAdd').disabled = false;
+};
+$('spCopy').onclick = async () => { try { await navigator.clipboard.writeText(AXW.phrasePrompt()); $('wpMsg').textContent = 'Prompt copied. Paste it into any AI chat where you have talked a lot, then paste its answer here.'; } catch (e) { $('wpMsg').textContent = 'Could not copy automatically: ' + e.message; } };
+$('wpAdd').onclick = addFromPop; $('wpDone').onclick = () => closePop(true);
+$('wordPop').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); } else if (e.key === 'Enter' && e.target.id === 'wpIn') { e.preventDefault(); addFromPop(); } });
+/* settings */
+function loadCd() {
+  let v = store.get('train.cd', '');
+  if (store.get('train.cd.v', '') !== '2') { if (v === '' || v === '2') v = '1'; store.set('train.cd.v', '2'); store.set('train.cd', v); }   // old default was 2 s; now 1 s
+  const n = parseInt(v, 10); return n >= 0 && n <= 3 ? n : 1;
+}
+$('selCd').onchange = e => { T.cd = parseInt(e.target.value, 10); store.set('train.cd', String(T.cd)); e.target.blur(); };
+$('flowTog').onchange = e => { T.flow = e.target.checked; store.set('train.flow', T.flow ? '1' : '0'); e.target.blur(); setUI(); };
+$('autoTog').onchange = e => { T.auto = e.target.checked; store.set('train.auto', T.auto ? '1' : '0'); e.target.blur(); toast(T.auto ? 'Auto-finish on: a take ends about a second after your lips stop.' : 'Auto-finish off: press Space or Enter to end each take.', '', 3000); };
+/* auto-finish (beta): frame difference over the mouth / lower-face area, 5 samples per second */
+const mc = document.createElement('canvas'); mc.width = 32; mc.height = 24; const mx = mc.getContext('2d', { willReadFrequently: true }); let prevM = null;
+setInterval(() => {
+  const K = T.take, v = $('vid');
+  if (T.state !== 'rec' || !T.auto || !K || !T.rec) { prevM = null; return; }
+  if (v.readyState < 2 || !v.videoWidth) return;
+  try {
+    const w = v.videoWidth, h = v.videoHeight; mx.drawImage(v, w * .3, h * .45, w * .4, h * .4, 0, 0, 32, 24);
+    const d = mx.getImageData(0, 0, 32, 24).data, g = new Float32Array(768); for (let i = 0; i < 768; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    if (prevM) { let s = 0; for (let i = 0; i < 768; i++) s += Math.abs(g[i] - prevM[i]); K.af = K.af || FLOW.autoFinish(); if (K.af.step((performance.now() - K.t0) / 1000, s / 768)) { K.auto = true; stopRec(); } }
+    prevM = g;
+  } catch (e) {}
+}, 200);
+$('btnRec').onclick = e => { e.currentTarget.blur(); if (T.roll.active && T.state !== 'idle') endRun(); else onSpace(); };   // the big red button always ENDS a flow run
+$('bSkip').onclick = e => { e.currentTarget.blur(); move(1); }; $('bBack').onclick = e => { e.currentTarget.blur(); move(-1); }; $('bRedo').onclick = e => { e.currentTarget.blur(); redo(); }; $('bPause').onclick = e => { e.currentTarget.blur(); togglePause(); };
+$('btnRetry').onclick = startStream;
+$('selCam').onchange = e => { store.set('cam', e.target.value); startStream(); };
+document.querySelectorAll('#tags button').forEach(b => b.onclick = () => { T.tag = b.dataset.tag; store.set(key('train.tag'), T.tag); setUI(); });
+addEventListener('beforeunload', e => { if (T.rec || T.state === 'saving') { e.preventDefault(); e.returnValue = 'A take is in progress.'; return e.returnValue; } stopStream(); });
+
+(async function init() {
+  const info = await AX.ready; if (info.firstRun) return;
+  T.slug = info.active ? info.active.slug : 'default'; T.spoken = !!(info.active && info.active.mode === 'spoken');
+  T.tag = store.get(key('train.tag'), '');
+  T.cd = loadCd(); $('selCd').value = String(T.cd);
+  T.flow = store.get('train.flow', '1') !== '0'; $('flowTog').checked = T.flow;
+  T.auto = store.get('train.auto', '0') === '1'; $('autoTog').checked = T.auto;
+  setUI();
+  let generic = [], defTag = 'local-only';
+  try { const r = await api('/api/prompts'); const set = (r.sets || []).find(s => s.name === SET); if (set) { generic = set.prompts; defTag = set.defaultTag || 'local-only'; } } catch (e) { $('srvBanner').style.display = 'block'; }
+  if (T.tag !== 'local-only' && T.tag !== 'cloud-safe') T.tag = defTag;
+  build(generic, info.personal || []);
+  if (!T.total) {
+    $('queue').innerHTML = '<div class="empty"><svg class="ico" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><b>No training phrases found</b><span>Add <code>prompts/silent-training.txt</code> and reopen the app.</span></div>';
+    $('beat').classList.add('hidden'); setUI(); return;
+  }
+  if (T.spoken) { $('micMeter').classList.remove('hidden'); $('modeTxt').textContent = 'Say each phrase aloud. Sound is recorded.'; $('modebar').classList.remove('silent'); $('beat').innerHTML = '<b>Pause for a beat</b> before you speak and again after you finish, then press Space.'; }
+  T.abs = Math.max(0, Math.min(T.total - 1, T.startPos));
+  await loadMinutes(); buildQueue(T.abs); progress(); setUI();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camErrMsg').textContent = 'Camera access is unavailable here.'; $('camErr').style.display = 'flex'; }
+  else startStream();
+})();
+</script>
+</body>
+</html>

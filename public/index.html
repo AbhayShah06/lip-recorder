@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:var(--s5);align-items:start}
+@media (max-width:1180px){.grid{grid-template-columns:minmax(0,640px)}}
+#dev{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+#status{color:var(--mu);font-size:var(--fs-s);min-height:var(--s4)}
+#recRow{display:flex;gap:var(--s4);align-items:center;flex-wrap:wrap}
+#recRow .sp{flex:1}
+#timer{font:var(--w5) var(--fs-l) var(--mono);min-width:64px}
+#banner{border-radius:var(--r2);padding:var(--s4);text-align:center;font:var(--w6) var(--fs-l) var(--display);border:1px solid var(--bd2);background:var(--surface)}
+#banner.silent{border-color:var(--red);color:var(--red)}
+#banner small{display:block;font:var(--w4) var(--fs-s) var(--font);color:var(--mu);margin-top:var(--s1)}
+#promptCard{text-align:center;display:flex;flex-direction:column;gap:var(--s3)}
+#prompt{font:var(--w6) var(--fs-xl)/1.25 var(--display);min-height:96px;display:flex;align-items:center;justify-content:center;padding:var(--s2)}
+#prompt.long{font-size:var(--fs-l)}
+#pNav{display:flex;justify-content:center;gap:var(--s4);align-items:center;color:var(--mu)}
+.nums{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:var(--fs-s);color:var(--mu);margin-top:var(--s3)}.nums b{color:var(--tx);font-weight:var(--w6)}
+#goal{height:8px;background:var(--surface3);border-radius:99px;overflow:hidden;display:flex}#goal i{display:block;height:100%}
+.take{display:grid;grid-template-columns:56px 112px 92px 40px minmax(0,1fr) auto;gap:var(--s2)}
+.take .pt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:var(--fs-s)}
+.take .act{display:flex;gap:var(--s1);align-items:center}
+@media (max-width:1000px){.take{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 40px}.take .pt{display:none}.take .act{grid-column:1/-1;justify-content:flex-end}}
+#audioNote{font-size:var(--fs-s);color:var(--mu)}
+#dlgPlay video{display:block;width:min(80vw,900px);max-height:70vh;background:#000;border-radius:var(--r2)}
+#dlgText textarea{width:min(80vw,480px);height:96px;display:block;margin:var(--s3) 0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top"><h1 class="top-title">Record</h1></header>
+<div class="banner-x" id="srvBanner" role="alert">Server unreachable. Retrying automatically; takes cannot be saved until it is back.</div>
+<div class="hero"><h1>Record</h1><p>Capture takes with prompts, sound-leak checks and exposure lock.</p></div>
+<main class="content" id="main">
+<div class="grid">
+ <section class="stack" id="left">
+  <div id="dev">
+   <label>Camera<select id="selCam"></select></label>
+   <label id="lblMic" class="hidden">Microphone<select id="selMic"></select></label>
+  </div>
+  <div class="pv" id="pv">
+   <video id="vid" autoplay muted playsinline aria-label="Camera preview"></video>
+   <svg class="guide" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
+    <ellipse cx="80" cy="43" rx="23" ry="32" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5" stroke-dasharray="2.5 2"/>
+    <line x1="64" y1="58" x2="96" y2="58" stroke="#fff" stroke-opacity=".8" stroke-width=".45" stroke-dasharray="2 1.5"/>
+   </svg>
+   <div class="recdot" id="recDot"><i></i><span id="recT">REC</span></div>
+   <div class="cdov" id="cdOv"><span id="cdNum"></span></div>
+   <div class="camerr" id="camErr" role="alert"><svg class="ico" viewBox="0 0 24 24"><path d="M2 2l20 20M9.5 5H14a2 2 0 0 1 2 2v3.5M16 10l5-3v10M4.5 6.5A2 2 0 0 0 3 8v8a2 2 0 0 0 2 2h9"/></svg><div><b>Camera error</b><div id="camErrMsg" class="meta"></div></div><button id="btnRetry">Retry</button></div>
+  </div>
+  <div class="meters">
+   <div><div class="mt"><span>Brightness <span id="brVal"></span></span><span id="warnB" class="warn"></span></div><div class="bar" role="progressbar" aria-label="Brightness" aria-valuemin="0" aria-valuemax="255"><i id="brBar"></i></div></div>
+   <div id="micMeter"><div class="mt"><span>Mic level</span><span id="dbVal">-inf dBFS</span></div><div class="bar" role="progressbar" aria-label="Mic level"><i id="micBar"></i></div></div>
+   <div id="audioNote" class="hidden">Audio is off: video-only takes.</div>
+  </div>
+  <div id="status" aria-live="polite">Starting camera...</div>
+  <div class="card" id="recRow">
+   <button class="recbtn" id="btnRec" aria-label="Record"><svg class="cd" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39" fill="none" stroke="var(--bd2)" stroke-width="3"/><circle id="cdArc" cx="42" cy="42" r="39" fill="none" stroke="var(--tx)" stroke-width="3" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="0"/></svg><span class="cdn" id="cdn"></span></button>
+   <div><div id="recLbl" style="font-weight:var(--w6)">Record</div><div class="meta"><kbd>Space</kbd> start or stop</div></div>
+   <span id="timer">0:00</span>
+   <span class="sp"></span>
+   <span class="seg" id="tags" role="group" aria-label="Privacy tag" title="local-only never leaves this PC; use it for anything private">
+    <button data-tag="local-only">local-only</button><button data-tag="cloud-safe">cloud-safe</button>
+   </span>
+   <label style="flex:0 0 auto">Countdown (s)<select id="selCd"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+   <button id="btnLock" title="Lock exposure, focus and white balance where the camera supports it">Lock exposure/focus/WB</button>
+  </div>
+ </section>
+ <section class="stack" id="right">
+  <div id="banner"></div>
+  <div class="card" id="promptCard">
+   <div id="prompt" aria-live="polite"></div>
+   <div id="pNav"><button id="btnPrev">Prev (P)</button><span id="prog"></span><button id="btnNext">Next (N)</button></div>
+  </div>
+  <div class="card row">
+   <label>Take type<select id="selType">
+    <option value="spoken-natural">spoken-natural</option><option value="spoken-scripted">spoken-scripted</option>
+    <option value="silent-scripted">silent-scripted</option><option value="silent-free">silent-free</option></select></label>
+   <label id="lblSet">Prompt set<select id="selSet"></select></label>
+   <label>Lighting<select id="selLight"><option>window</option><option>lamp</option><option>dim</option><option>mixed</option><option>other</option></select></label>
+   <label>Location<select id="selLoc"><option>desk</option><option>cafe</option><option>public</option><option>other</option></select></label>
+   <label style="flex-basis:100%">Notes for the next take (optional)<input id="inNotes"></label>
+   <label class="inline" style="flex-basis:100%"><input type="checkbox" id="chkAudio"> Record audio (off by default)</label>
+  </div>
+  <div class="card" id="stats">
+   <h2>Progress</h2>
+   <div id="goal" role="img" aria-label="Recorded minutes toward goal"><i id="gS" style="background:var(--tx)"></i><i id="gQ" style="background:var(--mu2)"></i></div>
+   <div class="nums" id="statNums"></div>
+  </div>
+  <div class="card" id="list"><h2>Takes</h2><div id="rows"><div class="skels"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></div>
+ </section>
+</div>
+<div class="keys" style="margin-top:var(--s5)"><span><kbd>Space</kbd> record or stop</span><span><kbd>N</kbd> next</span><span><kbd>P</kbd> previous</span><span><kbd>Esc</kbd> cancel countdown</span></div>
+</main>
+</div>
+</div>
+<div id="toasts"></div>
+<dialog id="dlgPlay" aria-label="Play take"><video id="playVid" controls></video><div style="text-align:right;margin-top:var(--s3)"><button id="btnClosePlay">Close</button></div></dialog>
+<dialog id="dlgText" aria-label="What did you mouth"><form method="dialog"><label for="txtMouth">What did you mouth? (optional)</label><textarea id="txtMouth" placeholder="Type the words you mouthed, Ctrl+Enter to save"></textarea><div style="text-align:right;display:flex;gap:var(--s2);justify-content:flex-end"><button value="skip">Skip</button><button class="primary" value="save" id="btnSaveText">Save</button></div></form></dialog>
+<script>
+'use strict';
+const APP_VERSION = '0.2.0';
+const GOAL_MIN = 120, SPOKEN_TARGET = 0.7, LEAK_DB = -45;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('axl.' + k); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('axl.' + k, v); } catch (e) {} }
+};
+const S = {
+  stream: null, ctx: null, analyser: null, buf: null, vTrack: null, locked: false,
+  prompts: {}, setNames: [], audio: store.get('audio', '') === '1', modeSpoken: false, type: store.get('type', 'spoken-natural'), set: store.get('set', ''), idx: 0,
+  topic: '', tag: store.get('tag', 'local-only'), rec: null, take: null, counting: false, cancel: false, busy: false,
+  peak: -Infinity, bright: 0, takes: [], srvDown: false, tickTimer: null
+};
+const isSilent = t => t.startsWith('silent');
+const isScripted = t => t.endsWith('scripted');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const toast = AX.toast;
+
+async function api(path, o) {
+  o = o || {};
+  const init = { method: o.method || 'GET', headers: {} };
+  if (o.json !== undefined) { init.body = JSON.stringify(o.json); init.headers['Content-Type'] = 'application/json'; }
+  else if (o.body !== undefined) { init.body = o.body; init.headers['Content-Type'] = 'application/octet-stream'; }
+  let r;
+  try { r = await fetch(path, init); }
+  catch (e) { setSrv(true); throw new Error('server unreachable'); }
+  setSrv(false);
+  if (!r.ok) {
+    let t = ''; try { t = (await r.text()).slice(0, 200); } catch (e) {}
+    throw new Error('HTTP ' + r.status + (t ? ': ' + t : ''));
+  }
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('json') ? r.json() : null;
+}
+function setSrv(down) { S.srvDown = down; $('srvBanner').style.display = down ? 'block' : 'none'; }
+
+/* ---------- media ---------- */
+function errText(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Permission denied. Allow camera access for this app, then Retry.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return 'No camera found. Plug one in and Retry.';
+  if (n === 'NotReadableError' || n === 'TrackStartError') return 'Camera is in use by another app (or blocked by the OS). Close the other app and Retry.';
+  if (n === 'OverconstrainedError') return 'The selected device cannot satisfy the requested settings.';
+  return (n ? n + ': ' : '') + ((e && e.message) || String(e));
+}
+
+function buildConstraints(useSaved) {
+  const cam = useSaved ? store.get('cam', '') : '', mic = useSaved ? store.get('mic', '') : '';
+  return {
+    video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, cam ? { deviceId: { exact: cam } } : {}),
+    audio: S.audio ? Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, mic ? { deviceId: { exact: mic } } : {}) : false
+  };
+}
+
+async function startStream() {
+  if (S.rec || S.counting) return;
+  $('camErr').style.display = 'none';
+  stopStream();
+  let st;
+  try {
+    try { st = await navigator.mediaDevices.getUserMedia(buildConstraints(true)); }
+    catch (e) {
+      if (e.name === 'OverconstrainedError' || e.name === 'NotFoundError') st = await navigator.mediaDevices.getUserMedia(buildConstraints(false));
+      else throw e;
+    }
+  } catch (e) {
+    $('camErrMsg').textContent = errText(e);
+    $('camErr').style.display = 'flex';
+    $('status').textContent = 'No stream.';
+    return;
+  }
+  S.stream = st;
+  S.vTrack = st.getVideoTracks()[0];
+  S.locked = false; $('btnLock').textContent = 'Lock exposure/focus/WB';
+  $('vid').srcObject = st;
+  if (S.audio && st.getAudioTracks().length) try {
+    S.ctx = S.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const src = S.ctx.createMediaStreamSource(st);
+    S.analyser = S.ctx.createAnalyser(); S.analyser.fftSize = 2048;
+    S.buf = new Float32Array(S.analyser.fftSize);
+    src.connect(S.analyser);
+    S.src = src;
+    S.ctx.resume().catch(() => {});
+  } catch (e) { toast('Audio meter unavailable: ' + e.message, 'warn'); }
+  st.getTracks().forEach(t => t.addEventListener('ended', () => { if (S.stream === st && !S.rec) { toast('Device disconnected', 'err'); } }));
+  await fillDevices(st);
+  updateStatus();
+}
+
+function stopStream() {
+  if (S.src) { try { S.src.disconnect(); } catch (e) {} S.src = null; }
+  if (S.stream) S.stream.getTracks().forEach(t => t.stop());
+  S.stream = null; S.vTrack = null; S.analyser = null;
+}
+
+async function fillDevices(st) {
+  let devs = [];
+  try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const curCam = S.vTrack && S.vTrack.getSettings().deviceId;
+  const curMic = st.getAudioTracks()[0] && st.getAudioTracks()[0].getSettings().deviceId;
+  const fill = (sel, kind, cur) => {
+    sel.innerHTML = '';
+    devs.filter(d => d.kind === kind).forEach((d, i) => {
+      const o = document.createElement('option');
+      o.value = d.deviceId; o.textContent = d.label || (kind + ' ' + (i + 1));
+      if (d.deviceId === cur) o.selected = true;
+      sel.appendChild(o);
+    });
+  };
+  fill($('selCam'), 'videoinput', curCam);
+  if (S.audio) fill($('selMic'), 'audioinput', curMic);
+}
+
+function camInfo() {
+  const s = S.vTrack ? S.vTrack.getSettings() : {};
+  return { label: S.vTrack ? S.vTrack.label : '', width: s.width || 0, height: s.height || 0, frameRate: s.frameRate ? Math.round(s.frameRate * 10) / 10 : 0 };
+}
+function micInfo() { if (!S.audio) return { label: '' };
+  const t = S.stream && S.stream.getAudioTracks()[0]; return { label: t ? t.label : '' }; }
+function updateStatus(extra) {
+  const c = camInfo();
+  $('status').textContent = S.vTrack
+    ? c.label + ' · ' + c.width + 'x' + c.height + ' @ ' + c.frameRate + ' fps · ' + (S.audio ? 'mic: ' + micInfo().label : 'no audio') + (extra ? ' · ' + extra : '')
+    : 'No stream.';
+}
+
+async function toggleLock() {
+  const tr = S.vTrack;
+  if (!tr) return;
+  let caps = {}, st = {};
+  try { caps = tr.getCapabilities ? tr.getCapabilities() : {}; st = tr.getSettings(); } catch (e) {}
+  const lock = !S.locked, want = lock ? 'manual' : 'continuous';
+  const defs = [['exposureMode', 'exposureTime', 'exposure'], ['focusMode', 'focusDistance', 'focus'], ['whiteBalanceMode', 'colorTemperature', 'white balance']];
+  const adv = [], names = [], unsup = [];
+  for (const [mode, key, name] of defs) {
+    if (!caps[mode] || !caps[mode].includes(want)) { unsup.push(name); continue; }
+    const c = { [mode]: want };
+    if (lock && st[key] != null) c[key] = st[key];
+    adv.push(c); names.push([mode, name]);
+  }
+  if (adv.length) { try { await tr.applyConstraints({ advanced: adv }); } catch (e) { /* verified below */ } }
+  let now = {}; try { now = tr.getSettings(); } catch (e) {}
+  const ok = [], failed = [];
+  names.forEach(([mode, name]) => (now[mode] === want ? ok : failed).push(name));
+  S.locked = lock && ok.length > 0;
+  $('btnLock').textContent = S.locked ? 'Unlock exposure/focus/WB' : 'Lock exposure/focus/WB';
+  const parts = [];
+  parts.push((lock ? 'Locked: ' : 'Unlocked: ') + (ok.join(', ') || 'none'));
+  if (unsup.length) parts.push('unsupported by camera: ' + unsup.join(', '));
+  if (failed.length) parts.push('failed: ' + failed.join(', '));
+  updateStatus(parts.join('; '));
+}
+
+/* ---------- meters ---------- */
+const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36;
+const cx = cv.getContext('2d', { willReadFrequently: true });
+function sampleBrightness() {
+  const v = $('vid');
+  if (!S.stream || v.readyState < 2) return;
+  try {
+    cx.drawImage(v, 0, 0, 64, 36);
+    const d = cx.getImageData(0, 0, 64, 36).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const avg = s / (d.length / 4);
+    S.bright = avg;
+    if (S.take && S.rec) { S.take.bSum += avg; S.take.bN++; }
+    $('brVal').textContent = Math.round(avg) + '/255';
+    $('brBar').style.width = (avg / 255 * 100) + '%';
+    $('brBar').style.background = avg < 60 || avg > 200 ? 'var(--amber)' : 'var(--green)';
+    $('warnB').textContent = avg < 60 ? 'too dark' : avg > 200 ? 'overexposed' : '';
+  } catch (e) {}
+}
+function sampleMic() {
+  if (!S.audio || !S.analyser) { return; }
+  S.analyser.getFloatTimeDomainData(S.buf);
+  let p = 0;
+  for (let i = 0; i < S.buf.length; i++) { const a = Math.abs(S.buf[i]); if (a > p) p = a; }
+  const db = p > 0 ? Math.max(-100, 20 * Math.log10(p)) : -100;
+  if (S.rec && db > S.peak) S.peak = db;
+  $('dbVal').textContent = (db <= -100 ? '-inf' : db.toFixed(1)) + ' dBFS' + (S.rec ? ' (take peak ' + (S.peak <= -100 ? '-inf' : S.peak.toFixed(1)) + ')' : '');
+  $('micBar').style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+  $('micBar').style.background = db > -3 ? 'var(--red)' : db > -12 ? 'var(--amber)' : 'var(--green)';
+}
+setInterval(sampleBrightness, 250);
+setInterval(sampleMic, 50);
+
+/* ---------- prompts / modes ---------- */
+async function loadPrompts() {
+  try {
+    const r = await api('/api/prompts');
+    S.prompts = {}; (r.sets || []).forEach(s => { S.prompts[s.name] = s; });
+    S.setNames = Object.keys(S.prompts);
+    fillSets(); applyType(true);
+  } catch (e) { $('prompt').textContent = 'Prompts unavailable: ' + e.message; setTimeout(loadPrompts, 5000); }
+}
+function scriptedSets() { const n = S.setNames.filter(x => x !== 'topics'); return n.length ? n : S.setNames; }
+function fillSets() {
+  const sel = $('selSet'); sel.innerHTML = '';
+  scriptedSets().forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n + ' (' + S.prompts[n].prompts.length + ')'; sel.appendChild(o); });
+  if (!scriptedSets().includes(S.set)) S.set = scriptedSets()[0] || '';
+  sel.value = S.set;
+}
+function curSetName() { return S.type === 'spoken-natural' ? 'topics' : isScripted(S.type) ? S.set : ''; }
+function curList() { const s = S.prompts[curSetName()]; return s ? s.prompts : []; }
+function setTag(t, save) {
+  S.tag = t; if (save !== false) store.set('tag', t);
+  document.querySelectorAll('#tags button').forEach(b => b.classList.toggle('sel', b.dataset.tag === t));
+}
+function applyAudio() {
+  $('chkAudio').checked = S.audio;
+  $('lblMic').classList.toggle('hidden', !S.audio); $('micMeter').classList.toggle('hidden', !S.audio); $('audioNote').classList.toggle('hidden', S.audio);
+}
+function applyType(initial) {
+  const t = S.type;
+  $('selType').value = t; store.set('type', t);
+  $('lblSet').style.display = isScripted(t) ? '' : 'none';
+  const b = $('banner');
+  b.className = isSilent(t) ? 'silent' : '';
+  b.innerHTML = '';
+  b.append(isSilent(t) ? 'MOUTH SILENTLY \u2014 NO SOUND' : 'SAY IT ALOUD');
+  const sm = document.createElement('small'); sm.textContent = 'Keep your mouth relaxed and closed for a beat before and after each take'; b.appendChild(sm);
+  const ps = S.prompts[curSetName()];
+  if (!initial && ps && ps.defaultTag) setTag(ps.defaultTag);
+  if (isScripted(t)) S.idx = Math.min(parseInt(store.get('idx.' + S.set, '0'), 10) || 0, Math.max(0, curList().length - 1));
+  if (t === 'spoken-natural' && !S.topic) pickTopic();
+  renderPrompt();
+}
+function pickTopic() {
+  const l = curListFor('topics'); if (!l.length) { S.topic = ''; return; }
+  let n = l[Math.floor(Math.random() * l.length)];
+  if (l.length > 1) { let g = 0; while (n === S.topic && g++ < 10) n = l[Math.floor(Math.random() * l.length)]; }
+  S.topic = n;
+}
+function curListFor(n) { return S.prompts[n] ? S.prompts[n].prompts : []; }
+function currentPromptText() {
+  if (S.type === 'spoken-natural') return S.topic;
+  if (isScripted(S.type)) return curList()[S.idx] || '';
+  return '';
+}
+function renderPrompt() {
+  const t = S.type, p = $('prompt'), nav = $('pNav');
+  let txt = '';
+  if (t === 'spoken-natural') { txt = S.topic || '(no topics loaded)'; $('prog').textContent = 'Talk naturally about this topic'; $('btnNext').textContent = 'Another topic (N)'; $('btnPrev').style.display = 'none'; }
+  else if (t === 'silent-free') { txt = 'Mouth whatever you like. You will type it afterwards.'; $('prog').textContent = ''; $('btnNext').style.display = 'none'; $('btnPrev').style.display = 'none'; }
+  else { const l = curList(); txt = l[S.idx] || '(no prompts loaded)'; $('prog').textContent = (l.length ? S.idx + 1 : 0) + ' / ' + l.length; $('btnNext').textContent = 'Next (N)'; $('btnPrev').style.display = ''; }
+  if (t !== 'silent-free') $('btnNext').style.display = '';
+  p.textContent = txt; p.classList.toggle('long', txt.length > 80);
+  nav.style.display = '';
+}
+function navPrompt(d) {
+  if (S.rec || S.counting || S.busy) return;
+  if (S.type === 'spoken-natural') { if (d > 0) { pickTopic(); renderPrompt(); } return; }
+  if (!isScripted(S.type)) return;
+  const n = curList().length; if (!n) return;
+  S.idx = (S.idx + d + n) % n; store.set('idx.' + S.set, S.idx); renderPrompt();
+}
+
+/* ---------- recording ---------- */
+function pickMime() {
+  for (const m of S.audio ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : ['video/webm;codecs=vp9', 'video/webm;codecs=vp8']) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+  }
+  return '';
+}
+function buildMeta(mime) {
+  const t = S.type, m = {
+    type: t, tag: S.tag, prompt_set: curSetName() || null,
+    audio: S.audio, camera: camInfo(), mic: micInfo(), mime: mime || 'default',
+    notes: $('inNotes').value.trim(), lighting: $('selLight').value, location: $('selLoc').value,
+    app_version: APP_VERSION, label_source: t === 'spoken-natural' ? 'whisper-pending' : 'script'
+  };
+  if (isScripted(t)) m.prompt_text = currentPromptText();
+  if (t === 'spoken-natural') m.topic = S.topic;
+  if (t === 'silent-free') m.label_source = 'user-typed';
+  return m;
+}
+function setRecUI() {
+  const on = !!S.rec, busy = on || S.counting || S.busy;
+  const b = $('btnRec');
+  b.classList.toggle('on', on); b.classList.toggle('count', S.counting);
+  $('recLbl').textContent = on ? 'Stop' : S.counting ? 'Cancel' : S.busy ? 'Saving...' : 'Record';
+  b.disabled = S.busy && !on;
+  ['selCam', 'selMic', 'selType', 'selSet', 'btnLock'].forEach(id => { $(id).disabled = busy; });
+  document.querySelectorAll('#tags button').forEach(x => { x.disabled = on || S.busy; });
+  $('recDot').style.display = on ? 'flex' : 'none';
+}
+async function onRecordClick() {
+  if (S.ctx && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+  if (S.rec) return stopRecording();
+  if (S.counting) { S.cancel = true; return; }
+  if (S.busy) return;
+  if (!S.stream) { toast('No camera stream. Fix the camera error first.', 'err'); return; }
+  if (isScripted(S.type) && !currentPromptText()) { toast('No prompt loaded yet.', 'err'); return; }
+  const n = parseInt($('selCd').value, 10) || 0;
+  store.set('cd', n);
+  if (n > 0) {
+    S.counting = true; S.cancel = false; setRecUI();
+    const ov = $('cdOv'); ov.style.display = 'flex';
+    const arc = $('cdArc'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 0; void arc.getBoundingClientRect();
+    arc.style.transition = 'stroke-dashoffset ' + n + 's linear'; arc.style.strokeDashoffset = 245;
+    for (let i = n; i > 0 && !S.cancel; i--) { $('cdNum').textContent = i; $('cdn').textContent = i; $('cdNum').style.animation = 'none'; void $('cdNum').offsetWidth; $('cdNum').style.animation = ''; await sleep(1000); }
+    ov.style.display = 'none'; S.counting = false;
+    if (S.cancel) { S.cancel = false; setRecUI(); return; }
+  }
+  await beginTake();
+}
+async function beginTake() {
+  const mime = pickMime();
+  const opts = { videoBitsPerSecond: 6000000 }; if (mime) opts.mimeType = mime;
+  let rec;
+  try { rec = new MediaRecorder(S.stream, opts); }
+  catch (e) { try { rec = new MediaRecorder(S.stream); } catch (e2) { toast('MediaRecorder failed: ' + e2.message, 'err'); setRecUI(); return; } }
+  const meta = buildMeta(rec.mimeType || mime);
+  S.busy = true; setRecUI();
+  let id;
+  try { id = (await api('/api/take/start', { method: 'POST', json: meta })).id; }
+  catch (e) { S.busy = false; setRecUI(); toast('Could not start take: ' + e.message, 'err'); return; }
+  const T = { id, meta, q: Promise.resolve(), failed: false, err: '', bSum: 0, bN: 0, t0: 0, dur: 0, chunks: 0 };
+  S.take = T; S.rec = rec; S.peak = -Infinity; S.busy = false;
+  rec.ondataavailable = ev => {
+    if (!ev.data || !ev.data.size) return;
+    const blob = ev.data;
+    T.q = T.q.then(async () => {
+      if (T.failed) return;
+      try { await api('/api/take/' + id + '/chunk', { method: 'POST', body: blob }); T.chunks++; }
+      catch (e) { T.failed = true; T.err = e.message; toast('Upload failed mid-take (' + e.message + '). Earlier chunks are kept on the server.', 'err', 9000); }
+    });
+  };
+  rec.onerror = ev => { toast('Recorder error: ' + ((ev.error && ev.error.message) || 'unknown'), 'err'); try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} };
+  rec.onstop = () => finishTake(T);
+  T.t0 = performance.now(); S.bright && (T.bSum = S.bright, T.bN = 1);
+  rec.start(1000);
+  setRecUI();
+  clearInterval(S.tickTimer);
+  S.tickTimer = setInterval(() => { const s = (performance.now() - T.t0) / 1000; $('timer').textContent = fmt(s); $('recT').textContent = 'REC ' + fmt(s); }, 200);
+}
+function stopRecording() {
+  const rec = S.rec, T = S.take; if (!rec) return;
+  T.dur = (performance.now() - T.t0) / 1000;
+  T.peak = S.peak;
+  clearInterval(S.tickTimer);
+  S.rec = null; S.busy = true; setRecUI();
+  try { rec.stop(); } catch (e) { finishTake(T); }
+  if (isScripted(S.type)) { S.idx = (S.idx + 1) % Math.max(1, curList().length); store.set('idx.' + S.set, S.idx); }
+  else if (S.type === 'spoken-natural') pickTopic();
+  renderPrompt();
+}
+function askText() {
+  return new Promise(res => {
+    const d = $('dlgText'), ta = $('txtMouth'); ta.value = '';
+    const onClose = () => { d.removeEventListener('close', onClose); res(d.returnValue === 'save' ? ta.value.trim() : ''); };
+    d.addEventListener('close', onClose);
+    d.returnValue = ''; d.showModal(); ta.focus();
+  });
+}
+async function finishTake(T) {
+  if (T.finished) return; T.finished = true;
+  $('timer').textContent = '0:00';
+  try { await T.q; } catch (e) {}
+  const silent = isSilent(T.meta.type);
+  const peak = T.peak === undefined || T.peak === -Infinity ? -100 : Math.round(T.peak * 10) / 10;
+  const leak = S.audio && silent && !S.modeSpoken && peak > LEAK_DB;
+  const body = {
+    duration_s: Math.round(T.dur * 100) / 100, audio_peak_dbfs: S.audio ? peak : null, audio_leak: leak, audio: S.audio,
+    brightness_avg: T.bN ? Math.round(T.bSum / T.bN * 10) / 10 : null,
+    notes: $('inNotes').value.trim()
+  };
+  if (T.failed) body.notes = (body.notes ? body.notes + ' ' : '') + '[upload failed: ' + T.err + ']';
+  if (leak) toast('Sound detected in a silent take (peak ' + peak + ' dBFS)', 'warn', 8000);
+  if (T.meta.type === 'silent-free') { const txt = await askText(); if (txt) body.prompt_text = txt; }
+  try { await api('/api/take/' + T.id + '/finish', { method: 'POST', json: body }); if (!T.failed) toast('Take saved (' + fmt(T.dur) + ')', 'ok', 2500); }
+  catch (e) { toast('Finish failed: ' + e.message + '. Chunks already sent are on the server.', 'err', 9000); }
+  S.busy = false; S.take = null; setRecUI();
+  refreshTakes();
+}
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- takes list / stats ---------- */
+const PAGE = 30, seen = new Set();
+let want = PAGE, total = 0, loadingMore = false, shown = 0;
+async function refreshTakes() {
+  try {
+    const r = await fetch('/api/takes?limit=' + want + '&offset=0'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    total = parseInt(r.headers.get('X-Total-Count') || '0', 10); S.takes = await r.json(); setSrv(false);
+    renderTakes(); loadStats();
+  } catch (e) { if (!S.takes.length) $('rows').innerHTML = '<div class="empty"><b>Cannot load takes</b><span>' + e.message.replace(/</g, '&lt;') + '</span></div>'; }
+}
+async function loadStats() {
+  try {
+    const m = (await api('/api/takes/summary')).minutes, sp = m.spoken, si = m.silent, tot = sp + si, f = x => x.toFixed(1);
+    $('gS').style.width = Math.min(100, sp / GOAL_MIN * 100) + '%';
+    $('gQ').style.width = Math.min(100 - Math.min(100, sp / GOAL_MIN * 100), si / GOAL_MIN * 100) + '%';
+    const pct = tot ? Math.round(sp / tot * 100) : 0;
+    $('statNums').innerHTML = '<span><b>' + f(tot) + '</b> of ' + GOAL_MIN + ' min goal</span><span>spoken <b>' + f(sp) + '</b> (' + pct + '%)</span><span>silent <b>' + f(si) + '</b> (' + (tot ? 100 - pct : 0) + '%)</span>' +
+      '<span>target ' + Math.round(SPOKEN_TARGET * 100) + '/' + Math.round((1 - SPOKEN_TARGET) * 100) + '</span><span>local-only <b>' + f(m.local) + '</b></span><span>cloud-safe <b>' + f(m.cloud) + '</b></span>';
+  } catch (e) {}
+}
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
+function takeRow(t) {
+  const r = el('div', 'li take' + (seen.has(t.id) ? '' : ' enter')); seen.add(t.id);
+  const d = t.created_at ? new Date(t.created_at) : null;
+  r.appendChild(el('span', 'meta', d && !isNaN(d) ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '?'));
+  r.appendChild(el('span', 'meta', t.type || ''));
+  const cw = el('span'); cw.appendChild(el('span', 'chip ' + t.tag, t.tag)); r.appendChild(cw);
+  r.appendChild(el('span', 'meta', fmt(t.duration_s || 0)));
+  const pt = el('span', 'pt', t.prompt_text || (t.notes ? '(' + t.notes + ')' : '')); pt.title = t.prompt_text || t.notes || ''; r.appendChild(pt);
+  const act = el('span', 'act');
+  if (t.audio_leak) { const w = el('span', 'chip warn', 'sound'); w.title = 'Sound detected in a silent take'; act.appendChild(w); }
+  const bp = el('button', 'sm', 'Play'); bp.onclick = () => playTake(t.id);
+  const br = el('button', 'sm', 'Retag'); br.title = 'Switch to ' + (t.tag === 'local-only' ? 'cloud-safe' : 'local-only');
+  br.onclick = async () => { try { await api('/api/take/' + t.id + '/retag', { method: 'POST', json: { tag: t.tag === 'local-only' ? 'cloud-safe' : 'local-only' } }); refreshTakes(); } catch (e) { toast('Retag failed: ' + e.message, 'err'); } };
+  const bd = el('button', 'sm danger', 'Delete');
+  bd.onclick = async () => {
+    try { await api('/api/take/' + t.id, { method: 'DELETE' }); }
+    catch (e) { toast('Delete failed: ' + e.message, 'err'); return; }
+    refreshTakes();
+    toast('Take moved to trash', '', 8000, { label: 'Undo', fn: async () => { try { await api('/api/trash/' + t.id + '/restore', { method: 'POST', json: {} }); refreshTakes(); } catch (e) { toast('Undo failed: ' + e.message, 'err'); } } });
+  };
+  act.append(bp, br, bd); r.appendChild(act);
+  return r;
+}
+let sentinel = null;
+function renderTakes() {
+  const rows = $('rows'); rows.innerHTML = '';
+  if (!S.takes.length) { const e = el('div', 'empty'); e.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><b>No takes yet</b><span>Press Space to record your first one.</span>'; rows.appendChild(e); return; }
+  S.takes.forEach(t => rows.appendChild(takeRow(t)));
+  if (S.takes.length < total) {
+    const sk = el('div', 'skels'); sk.innerHTML = '<div class="skel"></div><div class="skel"></div>'; rows.appendChild(sk);
+    sentinel = el('div', 'sentinel'); rows.appendChild(sentinel);
+    if (sentinel.io) sentinel.io.disconnect();
+    AX.more(sentinel, null, () => { if (!loadingMore && S.takes.length < total) { loadingMore = true; want += PAGE; refreshTakes().finally(() => { loadingMore = false; }); } });
+  }
+}
+function playTake(id) { const v = $('playVid'); v.src = '/media/' + encodeURIComponent(id); $('dlgPlay').showModal(); v.play().catch(() => {}); }
+$('dlgPlay').addEventListener('close', () => { const v = $('playVid'); v.pause(); v.removeAttribute('src'); v.load(); });
+$('btnClosePlay').onclick = () => $('dlgPlay').close();
+
+/* ---------- wiring ---------- */
+$('btnRec').onclick = onRecordClick;
+$('btnRetry').onclick = startStream;
+$('btnLock').onclick = toggleLock;
+$('chkAudio').addEventListener('keydown', e => { if (e.code === 'Space') e.preventDefault(); });
+$('btnNext').onclick = () => navPrompt(1);
+$('btnPrev').onclick = () => navPrompt(-1);
+$('selCam').onchange = e => { store.set('cam', e.target.value); startStream(); };
+$('selMic').onchange = e => { store.set('mic', e.target.value); startStream(); };
+$('selType').onchange = e => {
+  S.type = e.target.value;
+  if (isScripted(S.type) && !scriptedSets().includes(S.set)) { S.set = scriptedSets()[0] || ''; $('selSet').value = S.set; }
+  applyType(false);
+};
+$('selSet').onchange = e => { S.set = e.target.value; store.set('set', S.set); applyType(false); };
+$('chkAudio').onchange = e => { S.audio = e.target.checked; store.set('audio', S.audio ? '1' : '0'); applyAudio(); S.peak = -Infinity; startStream(); };
+$('selCd').onchange = e => store.set('cd', e.target.value);
+$('selLight').onchange = e => store.set('light', e.target.value);
+$('selLoc').onchange = e => store.set('loc', e.target.value);
+document.querySelectorAll('#tags button').forEach(b => b.onclick = () => setTag(b.dataset.tag));
+$('txtMouth').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('dlgText').close('save'); } });
+$('btnSaveText').addEventListener('click', () => { $('dlgText').returnValue = 'save'; });
+
+function typing(t) { return t && (/^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'checkbox')); }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) onRecordClick(); }
+  else if (e.key === 'n' || e.key === 'N') navPrompt(1);
+  else if (e.key === 'p' || e.key === 'P') navPrompt(-1);
+  else if (e.key === 'Escape' && S.counting) S.cancel = true;
+});
+addEventListener('keyup', e => { if (e.code === 'Space' && !typing(e.target) && !document.querySelector('dialog[open]')) e.preventDefault(); });
+addEventListener('pointerdown', () => { if (S.ctx && S.ctx.state === 'suspended') S.ctx.resume().catch(() => {}); });
+addEventListener('beforeunload', e => { if (S.rec || S.busy) { e.preventDefault(); e.returnValue = 'A take is in progress.'; return e.returnValue; } });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (S.stream && !S.rec && !S.counting) fillDevices(S.stream); });
+
+(async function init() {
+  const info = await AX.ready; S.modeSpoken = !!(info.active && info.active.mode === 'spoken');
+  if (store.get('audio', '') === '') S.audio = S.modeSpoken;
+  $('selCd').value = store.get('cd', '2');
+  $('selLight').value = store.get('light', 'window');
+  $('selLoc').value = store.get('loc', 'desk');
+  if (!['spoken-natural', 'spoken-scripted', 'silent-scripted', 'silent-free'].includes(S.type)) S.type = 'spoken-natural';
+  if (S.tag !== 'local-only' && S.tag !== 'cloud-safe') S.tag = 'local-only';
+  applyAudio(); setTag(S.tag, false); setRecUI(); applyType(true);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('camErrMsg').textContent = 'This browser cannot access media devices (needs localhost or HTTPS).'; $('camErr').style.display = 'flex'; }
+  else startStream();
+  loadPrompts();
+  refreshTakes();
+  setInterval(() => { if (!S.rec && !S.busy) refreshTakes(); }, 10000);
+})();
+</script>
+</body>
+</html>

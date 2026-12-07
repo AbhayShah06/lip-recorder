@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<style>
+.wrap{max-width:1040px;display:flex;flex-direction:column;gap:var(--s5)}
+#drop{position:relative;border:1px dashed var(--bd2);border-radius:var(--r2);padding:var(--s6) var(--s5);text-align:center;display:flex;flex-direction:column;gap:var(--s2);align-items:center;background:var(--surface);transition:background var(--t),border-color var(--t);cursor:pointer}
+#drop:hover,#drop.over{border-color:var(--tx);background:var(--surface2)}
+#drop .ico{width:24px;height:24px;stroke:var(--mu)}
+#drop b{font:var(--w6) var(--fs-m) var(--font)}
+.up{width:100%;max-width:520px;display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s2);text-align:left;cursor:default}
+.up .u{font-size:var(--fs-s);color:var(--mu);display:flex;justify-content:space-between;gap:var(--s2)}
+.f{flex-direction:column;align-items:stretch;gap:var(--s2)}
+.fr{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.fn{min-width:0;flex:1}.fn b{display:block;font-weight:var(--w6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx{background:var(--surface2);border:1px solid var(--bd);border-radius:var(--r);padding:var(--s3) var(--s4);white-space:pre-wrap;word-break:break-word;max-height:200px;overflow-y:auto;line-height:1.6}
+.tk{display:grid;grid-template-columns:96px 112px 40px minmax(0,1fr) auto;gap:var(--s3);font-size:var(--fs-s)}
+.tk .pt{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{color:var(--mu);margin:calc(var(--s1) * -1) 0 var(--s3)}
+.jobbox{display:none;flex-direction:column;gap:var(--s2)}.jobbox.show{display:flex}
+.jobbox .l1{display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top"><h1 class="top-title">Inbox</h1><span class="grow"></span>
+ <div class="actions"><button id="bOpen"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open inbox folder</button>
+ <button class="primary" id="bTrans">Transcribe all new</button></div></header>
+<div class="banner-x" id="srvBanner" role="alert">Server unreachable. Retrying automatically.</div>
+<div class="hero"><h1>Inbox</h1><p>Drop silent videos here. They are transcribed on this PC and nothing is uploaded.</p></div>
+<main class="content" id="main"><div class="wrap">
+ <div id="drop" tabindex="0" role="button" aria-label="Drop videos here or press Enter to choose files">
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+  <b>Drop videos here, or click to choose</b><span class="meta">mp4, mkv, webm, mov or avi, up to 8 GB each</span>
+  <div class="up" id="ups"></div>
+  <input type="file" id="pick" multiple accept=".mp4,.mkv,.webm,.mov,.avi,video/*" hidden>
+ </div>
+ <div class="notice" id="notice" role="status"></div>
+ <div class="card jobbox" id="jobbox" role="status" aria-live="polite">
+  <div class="l1"><b id="jName"></b><span class="meta" id="jInfo"></span></div>
+  <div class="bar" role="progressbar" aria-label="Transcription progress" aria-valuemin="0" aria-valuemax="100" id="jBar"><i id="jFill"></i></div>
+ </div>
+ <div class="card"><h2>Files</h2><div id="files"><div class="skels"><div class="skel"></div><div class="skel"></div></div></div></div>
+ <div class="card"><h2>Recorded takes</h2><div class="hint">Silent takes from Train and Record. Transcribe copies the video into the inbox.</div><div id="takes"><div class="skels"><div class="skel"></div><div class="skel"></div></div></div></div>
+</div></main>
+</div></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const { toast, api, fmt } = AX;
+const $ = id => document.getElementById(id);
+const EXT = /\.(mp4|mkv|webm|mov|avi)$/i, CAP = 8 * 1024 ** 3, PAGE = 30;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const size = n => n > 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+let S = { files: [], total: 0, job: {} }, sig = '', open = new Set(), busy = false, want = PAGE, more = false, seen = new Set(), tWant = PAGE, tSig = '';
+
+/* ---------- upload ---------- */
+const queue = []; let uploading = false;
+function addFiles(list) {
+  for (const f of list) {
+    if (!EXT.test(f.name)) { toast('Skipped ' + f.name + ': unsupported type', 'warn'); continue; }
+    if (f.size > CAP) { toast('Skipped ' + f.name + ': over 8 GB', 'warn'); continue; }
+    if (!f.size) { toast('Skipped ' + f.name + ': empty', 'warn'); continue; }
+    const row = el('div', 'u'); const pc = el('span', '', 'queued'); row.append(el('span', '', f.name), pc);
+    const bar = el('div', 'bar'); bar.appendChild(el('i')); const wrap = el('div'); wrap.append(row, bar); $('ups').appendChild(wrap);
+    queue.push({ f, pc, bar: bar.firstChild, wrap });
+  }
+  pump();
+}
+async function pump() {
+  if (uploading) return; uploading = true;
+  while (queue.length) {
+    const q = queue.shift();
+    try { await send(q); q.pc.textContent = 'done'; q.bar.style.width = '100%'; toast('Added ' + q.f.name, 'ok', 2500); }
+    catch (e) { q.pc.textContent = 'failed'; toast('Upload failed (' + q.f.name + '): ' + e.message, 'err', 7000); }
+    setTimeout(() => q.wrap.remove(), 2500); poll();
+  }
+  uploading = false;
+}
+function send(q) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/inbox/upload?name=' + encodeURIComponent(q.f.name));
+    x.upload.onprogress = e => { if (e.lengthComputable) { const p = e.loaded / e.total * 100; q.bar.style.width = p + '%'; q.pc.textContent = Math.round(p) + '% of ' + size(q.f.size); } };
+    x.onload = () => { if (x.status === 200) res(); else { let m = 'HTTP ' + x.status; try { m = JSON.parse(x.responseText).error || m; } catch (e) {} rej(new Error(m)); } };
+    x.onerror = () => rej(new Error('server unreachable'));
+    x.send(q.f);
+  });
+}
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+drop.addEventListener('click', e => { if (!e.target.closest('.up')) $('pick').click(); });
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } });
+$('pick').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
+
+/* ---------- job progress ---------- */
+function paintJob() {
+  const j = S.job || {}, n = $('notice'), box = $('jobbox'); n.className = 'notice'; n.textContent = '';
+  box.classList.toggle('show', !!j.running);
+  if (j.running) {
+    const el_s = Math.max(0, (Date.now() - (j.started || Date.now())) / 1000);
+    $('jName').textContent = j.current ? 'Transcribing ' + j.current : 'Starting transcriber...';
+    $('jInfo').textContent = [j.step, Math.round(j.pct || 0) + '%', j.total ? (j.done + ' of ' + j.total + ' files') : '', fmt(el_s) + ' elapsed'].filter(Boolean).join(' · ');
+    $('jFill').style.width = (j.pct || 0) + '%'; $('jBar').setAttribute('aria-valuenow', Math.round(j.pct || 0));
+  } else if (j.missing) { n.classList.add('show', 'warn'); n.textContent = 'Model not installed yet. You can drop files now and transcribe them once it is set up.'; }
+  else if (j.error) { n.classList.add('show', 'bad'); n.textContent = 'Last job failed: ' + j.error; }
+}
+setInterval(() => { if (S.job && S.job.running) paintJob(); }, 1000);
+
+/* ---------- list ---------- */
+function renderFiles() {
+  const box = $('files'); box.innerHTML = '';
+  if (!S.files.length) {
+    const e = el('div', 'empty'); e.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M4 13 6.5 5.5A2 2 0 0 1 8.4 4h7.2a2 2 0 0 1 1.9 1.5L20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 13h4l1.5 2.5h5L16 13h4"/></svg><b>Inbox is empty</b><span>Drop a video above, then press Transcribe all new.</span>'; box.appendChild(e); return;
+  }
+  S.files.forEach(f => {
+    const w = el('div', 'li f' + (seen.has(f.name) ? '' : ' enter')); seen.add(f.name); const r = el('div', 'fr');
+    const nm = el('div', 'fn'); const b = el('b', '', f.name); b.title = f.name;
+    nm.append(b, el('span', 'meta', size(f.size) + (f.duration ? ' · ' + fmt(f.duration) : '') + (f.status === 'error' && f.error ? ' · ' + f.error : '')));
+    r.append(nm, el('span', 'chip ' + f.status, f.status === 'transcribing' ? 'transcribing ' + Math.round(f.pct || 0) + '%' : f.status));
+    if (f.status === 'done') { const t = el('button', 'sm', open.has(f.name) ? 'Hide text' : 'Show text'); t.setAttribute('aria-expanded', open.has(f.name)); t.onclick = () => { open.has(f.name) ? open.delete(f.name) : open.add(f.name); renderFiles(); }; r.appendChild(t); }
+    w.appendChild(r);
+    if (f.status === 'transcribing') { const bar = el('div', 'bar'); const i = el('i'); i.style.width = (f.pct || 0) + '%'; bar.appendChild(i); w.appendChild(bar); }
+    if (f.status === 'done' && open.has(f.name)) {
+      w.appendChild(el('div', 'tx', f.text || '(empty transcript)'));
+      const a = el('div', 'actions');
+      const c = el('button', 'sm', 'Copy'); c.onclick = async () => { try { await navigator.clipboard.writeText(f.text || ''); toast('Copied', 'ok', 1500); } catch (e) { toast('Copy failed', 'err'); } };
+      const s = el('button', 'sm', 'Save .txt'); s.onclick = () => { const u = URL.createObjectURL(new Blob([f.text || ''], { type: 'text/plain' })); const l = document.createElement('a'); l.href = u; l.download = f.name.replace(/\.[^.]+$/, '') + '.txt'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+      a.append(c, s); w.appendChild(a);
+    }
+    box.appendChild(w);
+  });
+  if (S.files.length < S.total) {
+    const sk = el('div', 'skels'); sk.innerHTML = '<div class="skel"></div><div class="skel"></div>'; box.appendChild(sk);
+    const s = el('div', 'sentinel'); box.appendChild(s);
+    AX.more(s, null, () => { if (!more && S.files.length < S.total) { more = true; want += PAGE; poll().finally(() => { more = false; }); } });
+  }
+}
+async function poll() {
+  try {
+    await AX.ready;
+    const d = await api('/api/inbox/status?limit=' + want); $('srvBanner').style.display = 'none';
+    const s = JSON.stringify(d); if (s !== sig) { sig = s; S = d; paintJob(); renderFiles(); }
+    $('bTrans').disabled = busy || !!(S.job && S.job.running) || !S.files.some(f => f.status === 'new');
+  } catch (e) { $('srvBanner').style.display = 'block'; }
+}
+async function loadTakes() {
+  const box = $('takes');
+  try {
+    await AX.ready;
+    const r = await fetch('/api/takes?limit=' + 200); const all = (await r.json()).filter(t => /^silent-(free|scripted)$/.test(t.type) && t.status === 'done');
+    const ts = all.slice(0, tWant);
+    const s = JSON.stringify(ts.map(t => t.id)) + all.length; if (s === tSig) return; tSig = s; box.innerHTML = '';
+    if (!ts.length) { const e = el('div', 'empty'); e.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg><b>No silent takes yet</b><span>Record some on the Train tab, then come back to transcribe them.</span>'; box.appendChild(e); return; }
+    ts.forEach(t => {
+      const r = el('div', 'li tk'); const d = t.created_at ? new Date(t.created_at) : null;
+      r.appendChild(el('span', 'meta', d && !isNaN(d) ? d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '?'));
+      r.appendChild(el('span', 'meta', t.type)); r.appendChild(el('span', 'meta', fmt(t.duration_s || 0)));
+      const pt = el('span', 'pt', t.prompt_text || t.notes || ''); pt.title = pt.textContent; r.appendChild(pt);
+      const b = el('button', 'sm', 'Transcribe');
+      b.onclick = async () => { b.disabled = true; try { const x = await api('/api/inbox/from-take', { method: 'POST', json: { id: t.id } }); toast(x.existed ? 'Already in the inbox' : 'Copied to inbox as ' + x.name, 'ok'); poll(); } catch (e) { toast('Failed: ' + e.message, 'err'); } b.disabled = false; };
+      r.appendChild(b); box.appendChild(r);
+    });
+    if (ts.length < all.length) { const s2 = el('div', 'sentinel'); box.appendChild(s2); AX.more(s2, null, () => { tWant += PAGE; tSig = ''; loadTakes(); }); }
+  } catch (e) { box.innerHTML = ''; const x = el('div', 'empty'); x.innerHTML = '<b>Cannot load takes</b>'; box.appendChild(x); }
+}
+$('bTrans').onclick = async () => {
+  busy = true; $('bTrans').disabled = true;
+  try { const r = await api('/api/inbox/transcribe', { method: 'POST', json: {} }); if (r.missing) toast(r.message || 'Model not installed yet', 'warn', 6000); else toast('Transcription started', 'ok', 2500); }
+  catch (e) { toast(e.message, 'err'); }
+  busy = false; sig = ''; poll();
+};
+$('bOpen').onclick = async () => { try { await api('/api/inbox/open', { method: 'POST', json: {} }); } catch (e) { toast('Could not open folder: ' + e.message, 'err'); } };
+let timer; const loop = async () => { await poll(); clearTimeout(timer); timer = setTimeout(loop, S.job && S.job.running ? 1200 : 4000); };
+loop(); loadTakes(); setInterval(loadTakes, 10000);
+</script>
+</body>
+</html>

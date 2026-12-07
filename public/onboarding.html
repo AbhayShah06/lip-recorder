@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set up - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<style>
+body{overflow-y:auto}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s6) var(--s4);gap:var(--s5)}
+.brandrow{display:flex;align-items:center;gap:var(--s2);font:var(--w6) var(--fs-m) var(--display)}
+.brandrow img{width:24px;height:24px}
+.wiz{width:100%;max-width:560px;display:flex;flex-direction:column;gap:var(--s5)}
+.steps{display:flex;gap:var(--s2);align-items:center;color:var(--mu);font-size:var(--fs-s)}
+.steps i{flex:1;height:4px;border-radius:99px;background:var(--surface3)}.steps i.on{background:var(--tx)}
+.wiz h1{margin-bottom:var(--s2)}
+.wiz p.lead{color:var(--mu)}
+.step{display:none;flex-direction:column;gap:var(--s4)}.step.show{display:flex;animation:fadein var(--dur) var(--ease)}
+.nav2{display:flex;gap:var(--s2);justify-content:space-between;align-items:center}
+.nav2 .r{display:flex;gap:var(--s2)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.tag{display:inline-flex;align-items:center;gap:var(--s1);background:var(--surface2);border:1px solid var(--bd2);border-radius:var(--r);padding:0 var(--s1) 0 var(--s3);min-height:36px}
+.tag button{min-height:28px;width:28px;padding:0;border:0;background:transparent;color:var(--mu)}
+.modes{display:grid;gap:var(--s3)}
+.mode{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4);border:1px solid var(--bd2);border-radius:var(--r2);background:var(--surface);cursor:pointer;color:var(--tx);font-size:var(--fs-m);font-weight:var(--w4)}
+.mode:hover{background:var(--surface2)}
+.mode input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--ctl);border-radius:50%;margin:2px 0 0;flex:none;display:grid;place-content:center;background:var(--surface2);cursor:pointer}
+.mode input:checked{border-color:var(--tx)}.mode input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--tx)}
+.mode:has(input:checked){border-color:var(--tx)}
+.mode b{display:block;font-weight:var(--w6)}.mode span{color:var(--mu)}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s4)}.sum dt{color:var(--mu)}.sum dd{margin:0}
+.err{color:var(--red);min-height:20px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+<div class="brandrow"><img src="/logo.svg" alt=""><span>Lip Recorder</span></div>
+<div class="wiz">
+ <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ <section class="step" data-s="1" aria-labelledby="h1">
+  <div><h1 id="h1">What's your name?</h1><p class="lead">Your recordings and models are kept in a private profile on this PC, separate from anyone else's.</p></div>
+  <label>Your name<input id="inName" autocomplete="name" maxlength="40" required></label>
+  <div class="err" id="err1" role="alert"></div>
+  <div class="nav2"><a href="#" id="lnkExisting" class="hidden">Use my existing recordings</a><span class="r" style="margin-left:auto"><button class="primary" data-next>Continue</button></span></div>
+ </section>
+ <section class="step" data-s="2" aria-labelledby="h2">
+  <div><h1 id="h2">A few details, all optional</h1><p class="lead">These are used to write phrases you actually say, so the model learns your words first.</p></div>
+  <div class="row"><label>Company or team<input id="inCompany" maxlength="60"></label><label>Your role<input id="inRole" maxlength="60" placeholder="e.g. product manager"></label></div>
+  <div>
+   <label for="inWord">Words or names you say often (up to 10, separated by commas)</label>
+   <div class="row" style="margin-top:var(--s1);align-items:center"><input id="inWord" maxlength="400" placeholder="e.g. roadmap, sprint, Figma" style="flex:1"><button id="bAddWord" type="button">Add</button></div>
+   <div class="chips" id="words" style="margin-top:var(--s2)" aria-live="polite"></div>
+   <div class="meta" style="margin-top:var(--s1)">Separate with commas, or paste a whole list. Keep it short: these only get a gentle nudge, so the model never forces them in place of what you actually said.</div>
+  </div>
+  <div id="aiCard" class="hidden" role="region" aria-label="Autoprompt for your AI" aria-live="polite" style="background:var(--surface2);border-radius:12px;padding:var(--s3,16px);display:grid;gap:var(--s2,12px)">
+   <div><b>Copy autoprompt to feed to your AI agent?</b>
+    <div class="meta" style="margin-top:var(--s1)">It uses your company and role to ask any AI for your 10 most-used jargon words as one comma-separated line. Paste the answer into the words box above.</div></div>
+   <div class="row" style="align-items:center;gap:var(--s2,12px)">
+    <button class="primary" id="bCopyPrompt" type="button">Copy autoprompt</button>
+    <button class="quiet" id="bPromptShow" type="button" aria-expanded="false" aria-controls="aiPrompt">Preview</button>
+    <button class="quiet" id="bPromptNo" type="button">Not now</button>
+    <span class="meta" id="copyMsg" role="status"></span>
+   </div>
+   <textarea id="aiPrompt" rows="10" readonly hidden aria-label="Autoprompt text" style="width:100%"></textarea>
+  </div>
+  <button class="quiet hidden" id="bPromptAgain" type="button" style="justify-self:start">Get the autoprompt again</button>
+  <div class="nav2"><button data-back>Back</button><span class="r"><button class="quiet" data-next>Skip</button><button class="primary" data-next>Continue</button></span></div>
+ </section>
+ <section class="step" data-s="3" aria-labelledby="h3">
+  <div><h1 id="h3">How will you train?</h1><p class="lead">You can change this later from the Record tab.</p></div>
+  <div class="modes" role="radiogroup" aria-labelledby="h3">
+   <label class="mode"><input type="radio" name="mode" value="silent" checked><div><b>Silent (recommended)</b><span>You only move your lips. No audio is recorded, so it works anywhere and nothing sensitive is spoken aloud.</span></div></label>
+   <label class="mode"><input type="radio" name="mode" value="spoken"><div><b>Spoken</b><span>Sound is recorded too, so words can be labelled automatically. Needs a quiet room and a microphone.</span></div></label>
+  </div>
+  <div class="nav2"><button data-back>Back</button><button class="primary" data-next>Continue</button></div>
+ </section>
+ <section class="step" data-s="4" aria-labelledby="h4">
+  <div><h1 id="h4">Check your camera</h1><p class="lead">Keep your face inside the oval and your lips on the dashed line. Aim for even light with no window behind you.</p></div>
+  <div class="pv"><video id="vid" autoplay muted playsinline aria-label="Camera preview"></video>
+   <svg class="guide" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="80" cy="43" rx="23" ry="32" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".5" stroke-dasharray="2.5 2"/><line x1="64" y1="58" x2="96" y2="58" stroke="#fff" stroke-opacity=".8" stroke-width=".45" stroke-dasharray="2 1.5"/></svg>
+   <div class="camerr" id="camErr" role="alert"><svg class="ico" viewBox="0 0 24 24"><path d="M2 2l20 20M9.5 5H14a2 2 0 0 1 2 2v3.5M16 10l5-3v10M4.5 6.5A2 2 0 0 0 3 8v8a2 2 0 0 0 2 2h9"/></svg><div><b>Camera not available</b><div id="camErrMsg" class="meta"></div></div><button id="btnRetry">Retry</button></div></div>
+  <div><div class="mt"><span>Brightness <span id="brVal"></span></span><span id="warnB" class="warn"></span></div><div class="bar" role="progressbar" aria-label="Brightness" aria-valuemin="0" aria-valuemax="255" id="brW"><i id="brBar"></i></div></div>
+  <div class="nav2"><button data-back>Back</button><button class="primary" data-next>Continue</button></div>
+ </section>
+ <section class="step" data-s="5" aria-labelledby="h5">
+  <div><h1 id="h5">Ready to train</h1><p class="lead">Your own phrases come first, then a general set. Mouth each one, press Space to start and stop.</p></div>
+  <dl class="card sum" id="sum"></dl>
+  <div class="err" id="err5" role="alert"></div>
+  <div class="nav2"><button data-back>Back</button><button class="primary" id="bStart">Start training</button></div>
+ </section>
+</div>
+</main>
+<div id="toasts"></div>
+<script>
+'use strict';
+const { api, toast } = AX, $ = id => document.getElementById(id);
+const P = { name: '', company: '', role: '', words: [], mode: 'silent' };
+let step = 1, stream = null, brTimer = null;
+const isNew = new URLSearchParams(location.search).has('new');
+
+function show(n) {
+  step = n;
+  document.querySelectorAll('.step').forEach(s => s.classList.toggle('show', +s.dataset.s === n));
+  document.querySelectorAll('.steps i').forEach((i, k) => i.classList.toggle('on', k < n));
+  if (n === 4) startCam(); else stopCam();
+  if (n === 5) summary();
+  const first = document.querySelector('.step.show input:not([type=radio]), .step.show button.primary'); if (first && n !== 4) first.focus();
+}
+function collect() {
+  if (step === 1) { P.name = $('inName').value.trim(); if (!P.name) { $('err1').textContent = 'Please enter a name to continue.'; $('inName').focus(); return false; } $('err1').textContent = ''; }
+  if (step === 2) { P.company = $('inCompany').value.trim(); P.role = $('inRole').value.trim(); addWord(); }
+  if (step === 3) P.mode = document.querySelector('input[name=mode]:checked').value;
+  return true;
+}
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => { if (collect()) show(step + 1); });
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(step - 1));
+$('inName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (collect()) show(2); } });
+
+function addWord() {
+  const parts = $('inWord').value.split(/[,;\n]+/).map(s => s.trim().replace(/^["'\-\s]+|["'.\s]+$/g, '').slice(0, 40)).filter(Boolean);
+  $('inWord').value = '';
+  for (const v of parts) {
+    if (P.words.length >= 10) break;
+    if (P.words.some(w => w.toLowerCase() === v.toLowerCase())) continue;
+    P.words.push(v);
+  }
+  renderWords();
+}
+function aiPromptText() {
+  const co = $('inCompany').value.trim() || '[your company]', role = $('inRole').value.trim() || '[your role]';
+  return `I am building a personal lip-reading model that reads silent speech. It is trained on one person only, so it needs to recognise the specialised vocabulary that person says most. I work at ${co} as ${role}.
+
+Give me EXACTLY 10 words or short terms (two words at most each) that someone in this role says most often and that are distinctive to the field: industry jargon, acronyms, tools, process or deal terms, and product or company names.
+
+Rules:
+- Exactly 10 items. Not 9, not 11.
+- Skip everyday words such as meeting, email, project or team. Only terms that are specific to this work.
+- Avoid pairs that look nearly identical when mouthed (for example do not list both "pre-seed" and "pre-money" unless both are essential).
+- Mix the kinds: about 3 core field terms, 3 acronyms or abbreviations, 2 tools or products, and 2 company, fund or industry names.
+- Output one single line of plain text with the items separated by commas. No numbering, bullets, quotes, headings or explanation.
+
+Exact output format: Term one, Term two, Term three, Term four, Term five, Term six, Term seven, Term eight, Term nine, Term ten`;
+}
+let promptDismissed = false, promptTimer = 0;
+function refreshPrompt() { $('aiPrompt').value = aiPromptText(); }
+// Offer the autoprompt once BOTH company and role are filled in (after a short pause in typing). Never steals focus.
+function offerPrompt() {
+  const ready = $('inCompany').value.trim() && $('inRole').value.trim();
+  refreshPrompt();
+  $('aiCard').classList.toggle('hidden', !(ready && !promptDismissed));
+  $('bPromptAgain').classList.toggle('hidden', !(ready && promptDismissed));
+}
+function queueOffer() { clearTimeout(promptTimer); promptTimer = setTimeout(offerPrompt, 600); }
+$('inCompany').addEventListener('input', queueOffer); $('inRole').addEventListener('input', queueOffer);
+$('bCopyPrompt').onclick = async () => {
+  refreshPrompt();
+  try { await navigator.clipboard.writeText($('aiPrompt').value); $('copyMsg').textContent = 'Copied. Paste it into your AI, then paste its answer above.'; }
+  catch { $('aiPrompt').hidden = false; $('aiPrompt').select(); $('bPromptShow').setAttribute('aria-expanded', 'true'); $('copyMsg').textContent = 'Press Ctrl+C to copy.'; }
+};
+$('bPromptShow').onclick = () => { const h = $('aiPrompt').hidden = !$('aiPrompt').hidden; $('bPromptShow').setAttribute('aria-expanded', String(!h)); $('bPromptShow').textContent = h ? 'Preview' : 'Hide preview'; };
+$('bPromptNo').onclick = () => { promptDismissed = true; offerPrompt(); $('inWord').focus(); };
+$('bPromptAgain').onclick = () => { promptDismissed = false; offerPrompt(); $('bCopyPrompt').focus(); };
+offerPrompt();
+function renderWords() {
+  const box = $('words'); box.innerHTML = '';
+  P.words.forEach((w, i) => {
+    const t = document.createElement('span'); t.className = 'tag'; const s = document.createElement('span'); s.textContent = w;
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + w); b.textContent = '×'; b.onclick = () => { P.words.splice(i, 1); renderWords(); $('inWord').focus(); };
+    t.append(s, b); box.appendChild(t);
+  });
+}
+$('inWord').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addWord(); } });
+$('bAddWord').onclick = () => { addWord(); $('inWord').focus(); };
+
+/* camera check */
+async function startCam() {
+  $('camErr').style.display = 'none'; stopCam();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera access is unavailable here.');
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+    $('vid').srcObject = stream; brTimer = setInterval(bright, 250);
+  } catch (e) {
+    const n = e && e.name; $('camErrMsg').textContent = n === 'NotAllowedError' ? 'Permission denied. Allow camera access, then Retry.' : n === 'NotFoundError' ? 'No camera found. You can continue and fix this later.' : n === 'NotReadableError' ? 'Another app is using the camera.' : (e.message || 'Unknown error');
+    $('camErr').style.display = 'flex';
+  }
+}
+function stopCam() { clearInterval(brTimer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36; const cx = cv.getContext('2d', { willReadFrequently: true });
+function bright() {
+  const v = $('vid'); if (!stream || v.readyState < 2) return;
+  try {
+    cx.drawImage(v, 0, 0, 64, 36); const d = cx.getImageData(0, 0, 64, 36).data; let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+    const a = s / (d.length / 4); $('brVal').textContent = Math.round(a) + '/255'; $('brBar').style.width = a / 255 * 100 + '%'; $('brW').setAttribute('aria-valuenow', Math.round(a));
+    $('brBar').style.background = a < 60 || a > 200 ? 'var(--amber)' : 'var(--green)'; $('warnB').textContent = a < 60 ? 'too dark' : a > 200 ? 'overexposed' : 'good';
+  } catch (e) {}
+}
+$('btnRetry').onclick = startCam;
+
+function summary() {
+  const s = $('sum'); s.innerHTML = '';
+  const row = (k, v) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = k; b.textContent = v; s.append(a, b); };
+  row('Name', P.name); if (P.company) row('Company', P.company); if (P.role) row('Role', P.role);
+  row('Your words', P.words.length ? P.words.join(', ') : 'none added');
+  row('Mode', P.mode === 'silent' ? 'Silent: lips only, no audio' : 'Spoken: audio recorded too');
+}
+$('bStart').onclick = async () => {
+  $('bStart').disabled = true; $('err5').textContent = '';
+  try { await api('/api/profiles', { method: 'POST', json: P }); location.href = '/train.html'; }
+  catch (e) { $('err5').textContent = 'Could not create your profile: ' + e.message; $('bStart').disabled = false; }
+};
+AX.ready.then(info => {
+  if (!info.firstRun && !isNew) { location.replace('/train.html'); return; }
+  const d = (info.profiles || []).find(p => p.slug === 'default');
+  if (info.firstRun && d) { const l = $('lnkExisting'); l.classList.remove('hidden'); l.onclick = async e => { e.preventDefault(); try { await api('/api/profiles/activate', { method: 'POST', json: { slug: 'default' } }); location.href = '/train.html'; } catch (x) { toast(x.message, 'err'); } }; }
+  document.documentElement.classList.remove('booting'); show(1);
+});
+</script>
+</body>
+</html>

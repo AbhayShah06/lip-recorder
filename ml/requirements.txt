@@ -1,0 +1,7 @@
+numpy>=2
+opencv-python
+mediapipe          # needs models/pretrained/face_landmarker.task (see README)
+onnx
+onnxruntime        # swap for onnxruntime-directml or onnxruntime-openvino to try the Arc iGPU (UNVERIFIED for int8 graph)
+torch              # CPU build is enough
+pytest             # tests only (ml/tests)

@@ -1,0 +1,14 @@
+{
+  "width": 640,
+  "height": 480,
+  "fps": 30,
+  "max_store_width": 640,
+  "roi": [0.28, 0.50, 0.72, 0.88],
+  "start_s": 0.25,
+  "end_s": 1.0,
+  "min_phrase_s": 0.3,
+  "pad_s": 0.2,
+  "lead_pad_s": 0.5,
+  "inter_key_delay_ms": 8,
+  "keep_captures": 300
+}

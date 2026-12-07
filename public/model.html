@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<script src="/words.js"></script>
+<script src="/ai.js"></script>
+<style>
+.wrap{max-width:760px;display:flex;flex-direction:column;gap:var(--s5)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);margin-bottom:var(--s4)}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:var(--w6) var(--fs-l) var(--display)}.stat span{color:var(--mu);font-size:var(--fs-s)}
+.ready{display:flex;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
+.buildrow{display:flex;gap:var(--s4);align-items:center;flex-wrap:wrap}
+.reason{color:var(--mu);flex:1;min-width:200px}
+ol.stages{list-style:none;margin:var(--s4) 0 0;padding:0;display:flex;flex-direction:column}
+ol.stages li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) 0;border-top:1px solid var(--bd)}
+.mark{width:12px;height:12px;border-radius:50%;border:2px solid var(--bd2);justify-self:center}
+li.run .mark{border-color:var(--tx);background:var(--tx)}li.ok .mark{border-color:var(--green);background:var(--green)}li.bad .mark{border-color:var(--red);background:var(--red)}
+li small{display:block;color:var(--mu);font-size:var(--fs-s)}
+.err{border-color:var(--red)}.err h2{color:var(--red)}
+details summary{cursor:pointer;color:var(--mu);min-height:36px;display:flex;align-items:center}
+pre{margin:var(--s2) 0 0;background:var(--surface2);border:1px solid var(--bd);border-radius:var(--r);padding:var(--s3);max-height:240px;overflow:auto;font:var(--w4) var(--fs-s)/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.cmp{display:flex;gap:var(--s6)}.cmp b{font:var(--w6) var(--fs-l) var(--display);display:block}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top"><h1 class="top-title">Model</h1></header>
+<div class="banner-x" id="srvBanner" role="alert">Server unreachable. Retrying automatically.</div>
+<div class="hero"><h1>Model</h1><p>Build a personal model from your recordings. It learns how your mouth moves. Everything runs on this PC.</p></div>
+<main class="content" id="main"><div class="wrap">
+ <section class="card" aria-labelledby="hData">
+  <h2 id="hData">Your training data</h2>
+  <div class="stats">
+   <div class="stat"><b id="sSilent">0.0</b><span>minutes silent</span></div>
+   <div class="stat"><b id="sSpoken">0.0</b><span>minutes spoken</span></div>
+   <div class="stat"><b id="sTakes">0</b><span>takes with known text</span></div>
+   <div class="stat"><b id="sApproved">0</b><span>clips approved so far</span></div>
+  </div>
+  <div class="ready"><span id="rLabel">0 of about 20 minutes recommended</span><span class="meta" id="rState"></span></div>
+  <div class="bar" role="progressbar" aria-label="Training data readiness" id="rBarW" aria-valuemin="0" aria-valuemax="100"><i id="rBar"></i></div>
+  <p class="meta" style="margin-top:var(--s3)">Scripted phrases already have their text, so they need no review. Clips from free talking can be checked on the Review tab.</p>
+ </section>
+
+ <section class="card" aria-labelledby="hLvl">
+  <h2 id="hLvl">Level <span id="lvl">0</span> <span class="meta" id="lvlName"></span></h2>
+  <div class="ready"><span id="xpLabel"></span></div>
+  <div class="bar" role="progressbar" aria-label="Progress to the next level" id="xpBarW" aria-valuemin="0" aria-valuemax="100"><i id="xpBar"></i></div>
+  <div class="meta" style="margin:var(--s3) 0 var(--s1)">Next retrain</div>
+  <div class="ready"><span id="lvlLabel"></span><span class="meta" id="lvlState"></span></div>
+  <div class="bar" role="progressbar" aria-label="Phrases until the next retrain" id="lvlBarW" aria-valuemin="0" aria-valuemax="100"><i id="lvlBar"></i></div>
+  <div class="row" style="align-items:center;margin-top:var(--s3);gap:var(--s4)"><button class="primary" id="bRetrain" type="button">Retrain now</button>
+   <label class="inline"><input type="checkbox" id="autoRt" checked> Retrain automatically every 20 new phrases</label></div>
+  <p class="meta" style="margin-top:var(--s2)">Each retrain also checks your clips against your phrase list. Clips that look mislabeled are flagged on the Review tab.</p>
+ </section>
+
+ <section class="card" aria-labelledby="hBuild">
+  <h2 id="hBuild">Build</h2>
+  <div class="buildrow"><button class="primary" id="bBuild">Build my model</button><span class="reason" id="reason" role="status"></span><span class="chip" id="mChip"></span></div>
+  <div id="prog" class="hidden" style="margin-top:var(--s4)">
+   <div class="ready"><b id="pTitle">Working</b><span class="meta" id="pInfo"></span></div>
+   <div class="bar" role="progressbar" aria-label="Overall progress" id="pBarW" aria-valuemin="0" aria-valuemax="100"><i id="pBar"></i></div>
+  </div>
+  <ol class="stages" id="stages"></ol>
+  <details style="margin-top:var(--s3)"><summary>Show log</summary><pre id="log" tabindex="0">Nothing yet.</pre></details>
+ </section>
+
+ <section class="card" aria-labelledby="hWords">
+  <h2 id="hWords">My words</h2>
+  <p class="meta" style="margin-bottom:var(--s3)">Names, places, jargon and odd spellings you say often. Multi-word terms such as "Acme Corp" work too.</p>
+  <div class="row" style="align-items:center;flex-wrap:nowrap"><input id="wIn" aria-label="Words to add, separated by commas" placeholder="e.g. Pied Piper, Kubernetes" maxlength="2000" autocomplete="off"><button class="primary" id="wAdd" type="button">Add</button></div>
+  <label class="inline" style="margin-top:var(--s2)"><input type="checkbox" id="wMk" checked> Also add a practice phrase for each new word</label>
+  <div class="meta" id="wMsg" role="status" aria-live="polite" style="min-height:20px"></div>
+  <div class="chips" id="wChips" style="margin:var(--s2) 0" aria-label="Your words"></div>
+  <div class="meta" id="wCount"></div>
+  <p class="meta" style="margin-top:var(--s2)">Words get a gentle nudge only; you can add as many as you like and no retraining is needed.</p>
+  <div style="margin-top:var(--s3)"><button class="quiet" id="wAi" type="button" aria-expanded="false" aria-controls="aiBox">Get ideas from an AI</button></div>
+  <div id="aiBox" class="hidden" style="background:var(--surface2);border-radius:var(--r2);padding:var(--s4);display:grid;gap:var(--s3);margin-top:var(--s2)">
+   <div><b>Copy autoprompt to feed to your AI agent?</b><div class="meta" style="margin-top:var(--s1)">It uses your company and role to ask any AI for your 10 most-used jargon words as one comma-separated line. Paste the answer into the box above.</div></div>
+   <div class="row" style="align-items:center"><select id="aiKind" aria-label="What to ask for"></select><button class="primary" id="bCopyPrompt" type="button">Copy autoprompt</button><button class="quiet" id="bPromptShow" type="button" aria-expanded="false" aria-controls="aiPrompt">Preview</button><span class="meta" id="copyMsg" role="status"></span></div>
+   <textarea id="aiPrompt" rows="10" readonly hidden aria-label="Autoprompt text"></textarea>
+  </div>
+ </section>
+
+ <section class="card err hidden" id="errCard" role="alert"><h2>The build stopped</h2><p id="errMsg"></p><p class="meta" id="errLine" style="margin-top:var(--s2)"></p></section>
+ <section class="card hidden" id="okCard"><h2>Your model is ready</h2><p id="okMsg">Inbox transcriptions and live typing will now use your personal model.</p><div class="cmp" id="cmp" style="margin-top:var(--s3)"></div></section>
+<div data-ai="accuracy,phrases,words,vocab-pack,new-model"></div>
+</div></main>
+</div></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const { api, toast, fmt } = AX, $ = id => document.getElementById(id);
+const NEED = 5, REC = 20;
+const STAGES = [['label', 'Cut clips', 'Cuts your recordings into short clips and attaches the text.'], ['benchmark', 'Baseline', 'Measures how well the general model does before it knows you.'],
+  ['features', 'Read lips', 'Finds your mouth in every frame and reads its movement.'], ['train', 'Learn your mouth', 'Trains the small personal layer on your clips.']];
+const FIX = {
+  label: 'Cutting clips failed. Make sure ffmpeg is installed and your recordings finished saving, then press Build again.',
+  benchmark: 'The baseline check failed. This is optional: press Build again.',
+  features: 'Reading lips failed. Check that the face model is installed (see ml/README.md) and that your face is visible in the recordings, then try again.',
+  train: 'Training failed. You may not have enough clips yet. Record more phrases on the Train tab, then try again.'
+};
+let S = null, busy = false, sig = '';
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+
+function paint() {
+  const d = S.data, tot = d.silent_min + d.spoken_min, f = x => x.toFixed(1);
+  $('sSilent').textContent = f(d.silent_min); $('sSpoken').textContent = f(d.spoken_min); $('sTakes').textContent = d.takes; $('sApproved').textContent = d.approved;
+  const pct = Math.min(100, tot / REC * 100); $('rBar').style.width = pct + '%'; $('rBarW').setAttribute('aria-valuenow', Math.round(pct));
+  $('rLabel').textContent = f(tot) + ' of about ' + REC + ' minutes recommended';
+  $('rState').textContent = tot >= REC ? 'Good amount to start' : tot >= NEED ? 'Enough to try, more will be better' : 'Too little so far';
+  const R = S.retrain, rp = Math.min(100, R.since / R.every * 100);
+  $('lvl').textContent = R.level; $('lvlName').textContent = R.level_name; $('xpBar').style.width = R.level_pct + '%'; $('xpBarW').setAttribute('aria-valuenow', R.level_pct); $('xpLabel').textContent = R.level_next ? R.clips + ' of ' + R.level_next + ' phrases to level ' + (R.level + 1) : 'Max level. ' + R.clips + ' phrases'; $('lvlBar').style.width = (S.running && S.mode === 'refine' ? S.pct : rp) + '%'; $('lvlBarW').setAttribute('aria-valuenow', Math.round(rp));
+  $('lvlLabel').textContent = S.running && S.mode === 'refine' ? 'Retraining... ' + S.pct + '%' : R.since >= R.every ? 'Ready to level up: ' + R.since + ' new phrases' : R.since + ' of ' + R.every + ' new phrases to the next retrain';
+  $('lvlState').textContent = R.clips + ' phrases total' + (R.last_time ? ' · last retrain ' + new Date(R.last_time * 1000).toLocaleTimeString() : '');
+  $('bRetrain').disabled = S.running || busy || S.env_missing; $('autoRt').checked = R.auto;
+  const low = tot < NEED;
+  $('bBuild').disabled = S.running || busy || low || S.env_missing;
+  $('reason').textContent = S.running ? 'Building. You can leave this page open or come back later.' : S.env_missing ? 'Model tools are not installed yet, so a build cannot start.'
+    : low ? 'Record at least ' + NEED + ' minutes first. You have ' + f(tot) + '. Open the Train tab to add more.' : S.ready ? 'You can rebuild any time after recording more.' : 'This usually takes a while. Your PC stays usable.';
+  const mc = $('mChip'); mc.textContent = S.ready ? 'Model ready' : 'No model yet'; mc.className = 'chip ' + (S.ready ? 'done' : 'new');
+  $('prog').classList.toggle('hidden', !(S.running || S.done || S.error));
+  $('pTitle').textContent = S.running ? 'Building your model' : S.error ? 'Stopped' : 'Finished';
+  $('pInfo').textContent = [S.running && S.stage ? (STAGES.find(s => s[0] === S.stage) || [])[1] : '', S.pct + '%', fmt(S.elapsed) + ' elapsed'].filter(Boolean).join(' · ');
+  $('pBar').style.width = S.pct + '%'; $('pBarW').setAttribute('aria-valuenow', S.pct);
+  const ol = $('stages'); ol.innerHTML = '';
+  STAGES.forEach(([k, name, desc]) => {
+    const st = S.stages[k], li = el('li', st ? (st.status === 'done' ? 'ok' : st.status === 'error' ? 'bad' : S.running ? 'run' : '') : '');
+    const d = el('div'); d.append(el('span', '', name), el('small', '', desc));
+    const state = !st ? 'waiting' : st.status === 'done' ? 'done' : st.status === 'error' ? 'failed' : Math.round(st.pct || 0) + '%';
+    li.append(el('span', 'mark'), d, el('span', 'meta', state)); ol.appendChild(li);
+  });
+  $('log').textContent = S.log.length ? S.log.join('\n') : 'Nothing yet.';
+  const failed = S.error && !S.running;
+  $('errCard').classList.toggle('hidden', !failed);
+  if (failed) { $('errMsg').textContent = FIX[S.failed_stage] || 'Something went wrong. Open the log below and try again.'; $('errLine').textContent = S.error; }
+  const ok = !S.running && !S.error && S.done && S.ready;
+  $('okCard').classList.toggle('hidden', !ok);
+  const c = $('cmp'); c.innerHTML = '';
+  if (ok && (S.wer.before != null || S.wer.after != null)) {
+    const one = (l, v) => { const w = el('div'); w.append(el('b', '', v == null ? 'n/a' : v.toFixed(1) + '%'), el('span', 'meta', l)); c.appendChild(w); };
+    one('word error before', S.wer.before); one('word error after', S.wer.after);
+  }
+}
+async function poll() {
+  try {
+    await AX.ready; const d = await api('/api/model/status'); $('srvBanner').style.display = 'none';
+    const s = JSON.stringify(d); if (s !== sig) { sig = s; S = d; paint(); }
+  } catch (e) { $('srvBanner').style.display = 'block'; }
+}
+$('bBuild').onclick = async () => {
+  busy = true; $('bBuild').disabled = true;
+  try { const r = await api('/api/model/train', { method: 'POST', json: {} }); if (r.missing) toast(r.message, 'warn', 6000); else toast('Build started', 'ok', 2500); }
+  catch (e) { toast(e.message, 'err'); }
+  busy = false; sig = ''; poll();
+};
+$('bRetrain').onclick = async () => {
+  busy = true; $('bRetrain').disabled = true;
+  try { const r = await api('/api/model/train', { method: 'POST', json: { mode: 'refine' } }); if (r.missing) toast(r.message, 'warn', 6000); else toast('Retraining started', 'ok', 2500); }
+  catch (e) { toast(e.message, 'err'); }
+  busy = false; sig = ''; poll();
+};
+$('autoRt').onchange = async () => { try { await api('/api/model/auto', { method: 'POST', json: { auto: $('autoRt').checked } }); } catch (e) { toast(e.message, 'err'); } };
+/* ---------- My words ---------- */
+let W = [], WINFO = {};
+function wPaint() {
+  const box = $('wChips'); box.innerHTML = '';
+  W.forEach(w => {
+    const t = el('span', 'tag'), b = el('button', '', '\u00d7'); b.type = 'button'; b.setAttribute('aria-label', 'Remove ' + w);
+    b.onclick = async () => { try { const r = await AXW.update([], [w], false); W = r.words; $('wMsg').textContent = 'Removed ' + w + '.'; wPaint(); } catch (e) { toast(e.message, 'err'); } $('wIn').focus(); };
+    t.append(el('span', '', w), b); box.appendChild(t);
+  });
+  $('wCount').textContent = W.length ? W.length + ' of ' + AXW.CAP + ' words' : 'No words yet.';
+}
+async function wAdd() {
+  const list = AXW.parse($('wIn').value); if (!list.length) { $('wMsg').textContent = 'Type a word or paste a comma-separated list.'; $('wIn').focus(); return; }
+  $('wAdd').disabled = true;
+  try { const r = await AXW.update(list, [], $('wMk').checked); W = r.words; $('wIn').value = ''; $('wMsg').textContent = AXW.summary(r) + '.'; wPaint(); }
+  catch (e) { $('wMsg').textContent = 'Could not add: ' + e.message; toast(e.message, 'err'); }
+  $('wAdd').disabled = false; $('wIn').focus();
+}
+$('wAdd').onclick = wAdd; $('wIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); wAdd(); } });
+$('wAi').onclick = () => { const h = $('aiBox').classList.toggle('hidden'); $('wAi').setAttribute('aria-expanded', String(!h)); if (!h) { $('aiPrompt').value = AXW.kindPrompt($('aiKind').value, WINFO.company, WINFO.role); $('bCopyPrompt').focus(); } };
+Object.entries(AXW.KINDS).forEach(([k, v]) => { const o = el('option', '', v); o.value = k; $('aiKind').appendChild(o); });
+$('aiKind').onchange = () => { $('aiPrompt').value = AXW.kindPrompt($('aiKind').value, WINFO.company, WINFO.role); };
+$('bCopyPrompt').onclick = async () => {
+  $('aiPrompt').value = AXW.kindPrompt($('aiKind').value, WINFO.company, WINFO.role);
+  try { await navigator.clipboard.writeText($('aiPrompt').value); $('copyMsg').textContent = 'Copied. Paste it into your AI, then paste its answer above.'; }
+  catch { $('aiPrompt').hidden = false; $('aiPrompt').select(); $('bPromptShow').setAttribute('aria-expanded', 'true'); $('copyMsg').textContent = 'Press Ctrl+C to copy.'; }
+};
+$('bPromptShow').onclick = () => { const h = $('aiPrompt').hidden = !$('aiPrompt').hidden; $('bPromptShow').setAttribute('aria-expanded', String(!h)); $('bPromptShow').textContent = h ? 'Preview' : 'Hide preview'; };
+AX.ready.then(async info => { if (info.firstRun) return; WINFO = info.active || {}; try { W = (await AXW.get()).words; } catch (e) {} wPaint(); });
+let timer; const loop = async () => { await poll(); clearTimeout(timer); timer = setTimeout(loop, S && S.running ? 1500 : 5000); };
+loop();
+</script>
+</body>
+</html>

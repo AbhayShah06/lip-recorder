@@ -1,0 +1,44 @@
+{
+  "name": "lip-recorder",
+  "productName": "Lip Recorder",
+  "version": "0.2.0",
+  "description": "Silent lip-reading transcriber: mouth words at your webcam and they are typed at your cursor",
+  "author": "AbhayShah06",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server.mjs",
+    "test": "node test-server.mjs",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.abhayshah.liprecorder",
+    "productName": "Lip Recorder",
+    "asar": false,
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "electron/**", "public/**", "server.mjs", "paths.mjs", "label.mjs", "health.mjs", "package.json",
+      "prompts/**", "build/icon.*", "live/*.py", "live/config.json", "ml/*.py", "ml/requirements.txt", "ml/everyday_phrases.txt", "ml/vocab/**",
+      "!**/__pycache__/**", "!**/*.pyc"
+    ],
+    "extraResources": [{ "from": "resources/bin", "to": "bin" }],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lip Recorder",
+      "uninstallDisplayName": "Lip Recorder",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    }
+  }
+}

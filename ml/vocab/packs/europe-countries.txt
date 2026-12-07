@@ -1,0 +1,108 @@
+#T what's the weather like in {}
+#T i am flying to {} next week
+#T have you ever been to {}
+#T we should visit {} next summer
+paris
+london
+berlin
+madrid
+barcelona
+rome
+milan
+venice
+florence
+naples
+amsterdam
+brussels
+vienna
+prague
+budapest
+warsaw
+krakow
+dublin
+edinburgh
+glasgow
+manchester
+liverpool
+lisbon
+porto
+munich
+frankfurt
+hamburg
+zurich
+geneva
+oslo
+stockholm
+copenhagen
+helsinki
+reykjavik
+athens
+istanbul
+moscow
+kyiv
+bucharest
+sofia
+belgrade
+zagreb
+nice
+lyon
+marseille
+bordeaux
+seville
+valencia
+mexico
+canada
+the united states
+america
+france
+spain
+italy
+germany
+portugal
+ireland
+england
+scotland
+wales
+the netherlands
+belgium
+switzerland
+austria
+poland
+sweden
+norway
+denmark
+finland
+iceland
+greece
+turkey
+russia
+ukraine
+china
+japan
+india
+korea
+thailand
+vietnam
+singapore
+australia
+new zealand
+brazil
+argentina
+chile
+colombia
+peru
+cuba
+jamaica
+the bahamas
+egypt
+morocco
+south africa
+kenya
+nigeria
+israel
+saudi arabia
+dubai
+qatar
+pakistan
+indonesia
+the philippines

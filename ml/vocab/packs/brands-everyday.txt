@@ -1,0 +1,107 @@
+#T open {}
+#T i bought it from {}
+#T i saw it on {}
+#T send it through {}
+google
+apple
+microsoft
+amazon
+netflix
+spotify
+youtube
+instagram
+facebook
+whatsapp
+snapchat
+tiktok
+twitter
+linkedin
+reddit
+pinterest
+uber
+lyft
+doordash
+airbnb
+paypal
+venmo
+shopify
+stripe
+slack
+zoom
+teams
+skype
+gmail
+outlook
+dropbox
+notion
+figma
+canva
+github
+chatgpt
+claude
+gemini
+tesla
+ford
+toyota
+honda
+bmw
+mercedes
+nike
+adidas
+lululemon
+starbucks
+tim hortons
+mcdonalds
+subway
+chipotle
+costco
+walmart
+target
+home depot
+ikea
+best buy
+walgreens
+amazon prime
+air canada
+westjet
+delta
+united
+american airlines
+southwest
+expedia
+booking
+visa
+mastercard
+american express
+rbc
+td bank
+scotiabank
+bmo
+chase
+bank of america
+wells fargo
+goldman sachs
+morgan stanley
+blackrock
+mckinsey
+deloitte
+kpmg
+pwc
+salesforce
+oracle
+adobe
+intel
+nvidia
+samsung
+sony
+disney
+hbo
+spotify
+android
+iphone
+windows
+excel
+powerpoint
+word
+chrome
+safari

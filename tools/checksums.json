@@ -1,0 +1,14 @@
+{
+  "note": "Trust on first use. Refresh with: node tools/selfcheck.mjs --update-checksums",
+  "updated": "2026-12-03T14:53:49.916Z",
+  "files": {
+    "resources/bin/ffmpeg.exe": {
+      "sha256": "aa24a30e1194d4ce54999eff72c58484b1a5aee32dd9933a9242d15711df1e48",
+      "size": 168960000
+    },
+    "dist/Lip Recorder Setup 0.2.0.exe": {
+      "sha256": "4204778ef783398dcd25f1a5b8ffbb7465f8770ba286f2b3bae434ce1a2feb15",
+      "size": 171577047
+    }
+  }
+}

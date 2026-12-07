@@ -1,0 +1,31 @@
+# dependencies and build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# your own recordings, clips, models and settings never leave your machine
+profiles/
+data/
+dataset/
+inbox/
+work/
+backups/
+live/captures/
+live/logs/
+
+# downloaded or trained models (see docs/setup.md for how to fetch the pretrained ones)
+ml/models/*
+!ml/models/checksums.json
+ml/cache/
+resources/bin/
+
+# scratch and experiment output
+*.log
+*.pkl
+*.out
+scratch_*
+curve.out
+ml/experiments/

@@ -1,0 +1,7 @@
+# One word or phrase per line. Lines starting with # are ignored. Edit freely.
+# Hotwords are boosted in decoding (ml/lm.py) and are added to the word bigram LM.
+# Use lowercase letters, digits, apostrophes and spaces only.
+claude
+chatgpt
+write a summary of
+can you help me with

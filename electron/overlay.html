@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Live</title>
+<style>
+:root{--bg:#14161a;--fg:#e8eaee;--mut:#8b919c;--acc:#5b96ff;--rec:#e5484d;--ok:#3fb950}
+html,body{margin:0;background:transparent;font:13px/1.35 "Segoe UI",system-ui,sans-serif;color:var(--fg);-webkit-user-select:none;overflow:hidden}
+.card{margin:6px;padding:10px 12px;background:var(--bg);border:1px solid #2a2e36;border-radius:12px;-webkit-app-region:drag}
+.row{display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.on .dot{background:var(--rec);animation:p 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.on .dot{animation:none}}
+@keyframes p{50%{opacity:.35}}
+.st{font-weight:600}.sp{flex:1}
+.k{color:var(--mut);font-size:11px}
+#txt{margin-top:6px;min-height:18px;word-break:break-word}
+#txt.pv{color:var(--mut);font-style:italic}
+#sub{color:var(--mut);font-size:11px;margin-top:4px}
+button{-webkit-app-region:no-drag;background:#22262d;color:var(--fg);border:1px solid #333843;border-radius:8px;padding:3px 8px;font:inherit;font-size:11px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc)}
+.t.on2{background:var(--ok);color:#06210e;border-color:var(--ok)}
+</style>
+<div class="card" id="c"><div class="row"><span class="dot"></span><span class="st" id="st">Starting…</span><span class="sp"></span>
+<button class="t" id="ty" title="Ctrl+Alt+T">Typing at cursor: ON</button></div>
+<div id="txt"></div><div id="sub"></div>
+<div class="k" style="margin-top:4px">Ctrl+Alt+L starts and stops. Esc closes this box.</div></div>
+<script>
+const $=id=>document.getElementById(id);let typing=false;
+function setTyping(v){typing=v;$('ty').textContent=v?'Typing at cursor: ON':'Typing at cursor: OFF';$('ty').classList.toggle('on2',v)}
+$('ty').onclick=()=>live.cmd({cmd:'typing',on:!typing});
+live.onEvent(m=>{
+  if(m.ev==='ready'){setTyping(!!m.typing);$('st').textContent='Ready';$('sub').textContent=m.model}
+  else if(m.ev==='state'){$('c').classList.toggle('on',m.state==='ON');$('st').textContent=m.state==='ON'?'Listening':m.state==='KILLED'?'Stopped (kill)':'Off'}
+  else if(m.ev==='status'){$('sub').textContent=m.text;if(/^typing /.test(m.text))setTyping(/ON/.test(m.text))}
+  else if(m.ev==='partial'){$('txt').classList.add('pv');$('txt').textContent=m.text||''}
+  else if(m.ev==='result'){$('txt').classList.remove('pv');$('txt').textContent=(m.typed?'':'')+(m.text||'(nothing read)');$('sub').textContent=(m.typed?'typed':'not typed')+' · '+Math.round((m.confidence||0)*100)+'% sure · '+(m.latency||0).toFixed(1)+' s'}
+  else if(m.ev==='error'){$('st').textContent='Can\u2019t start';$('txt').textContent=m.message;$('sub').textContent=m.fix||''}
+});
+</script>

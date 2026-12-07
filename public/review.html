@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<script src="/ai.js"></script>
+<style>
+.filters{display:flex;gap:var(--s4);align-items:flex-end;flex-wrap:wrap;margin-bottom:var(--s4)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s5);align-items:start}
+@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+#cur{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+#cur video{width:100%;max-height:48vh;background:#000;border-radius:var(--r);display:block;margin-bottom:var(--s3)}
+#txt{width:100%;min-height:96px;font-size:var(--fs-l);line-height:1.4;resize:vertical}
+.btns{display:flex;gap:var(--s2);flex-wrap:wrap}
+#listCard{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow-y:auto;padding:var(--s2)}
+.it{padding:var(--s2) var(--s3);min-height:36px;border-radius:var(--r);cursor:pointer;border:1px solid transparent;display:flex;gap:var(--s3);align-items:center;transition:background var(--t)}
+.it:hover{background:var(--surface2)}.it.sel{border-color:var(--bd2);background:var(--surface3)}
+.it .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu2);flex:none}
+.dot.nr{background:var(--amber)}.dot.ap{background:var(--green)}.dot.xc{background:var(--red)}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell"><nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top"><h1 class="top-title">Review</h1><span class="grow"></span><span class="chip plain" id="cnt" aria-live="polite"></span></header>
+<div class="hero"><h1>Review</h1><p>Check each clip's text, approve the good ones, exclude the bad ones.</p></div>
+<main class="content" id="main">
+<div class="filters" id="bar">
+ <label>Tag <select id="fTag"><option value="">all</option><option>local-only</option><option>cloud-safe</option></select></label>
+ <label>Type <select id="fType"><option value="">all</option><option>spoken-natural</option><option>spoken-scripted</option><option>silent-scripted</option><option>silent-free</option></select></label>
+ <label class="inline"><input type="checkbox" id="fNr"> Needs review only</label>
+ <span class="keys"><span><kbd>Enter</kbd> approve and next</span><span><kbd>Esc</kbd> skip</span></span>
+</div>
+<div class="split">
+ <section id="cur" aria-live="polite"><div class="skel"></div></section>
+ <aside id="listCard" class="card" aria-label="Clips"><div id="list"></div></aside>
+</div>
+<div data-ai="review-clips,accuracy" style="max-width:760px;margin:var(--s5) auto 0"></div>
+</main>
+</div></div>
+<div id="toasts"></div>
+<script>
+const $ = id => document.getElementById(id);
+const PAGE = 30;
+let clips = [], i = 0, counts = { approved: 0, total: 0 }, loading = false;
+const st = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+$('fTag').value = st.get('rv_tag', ''); $('fType').value = st.get('rv_type', ''); $('fNr').checked = st.get('rv_nr', '') === '1';
+const api = (p, opt) => AX.api(p, opt && opt.body ? { method: opt.method, json: JSON.parse(opt.body) } : opt);
+const query = (off) => {
+  const q = new URLSearchParams({ limit: PAGE, offset: off });
+  if ($('fTag').value) q.set('tag', $('fTag').value);
+  if ($('fType').value) q.set('type', $('fType').value);
+  if ($('fNr').checked) q.set('needs_review', '1');
+  return q;
+};
+async function load(keepId) {
+  st.set('rv_tag', $('fTag').value); st.set('rv_type', $('fType').value); st.set('rv_nr', $('fNr').checked ? '1' : '');
+  try { await AX.ready; const d = await api('/api/review/clips?' + query(0)); clips = d.clips; counts = d.counts; }
+  catch (e) { clips = []; AX.toast('Server error: ' + e.message, 'err'); }
+  const k = keepId ? clips.findIndex(c => c.clip_id === keepId) : -1;
+  i = k >= 0 ? k : 0; render();
+}
+async function more() {
+  if (loading || clips.length >= counts.total) return false; loading = true;
+  try { const d = await api('/api/review/clips?' + query(clips.length)); clips.push(...d.clips); renderList(); return d.clips.length > 0; }
+  catch (e) { return false; } finally { loading = false; }
+}
+function pendingIdx(from) {
+  for (let n = 1; n <= clips.length; n++) { const j = (from + n) % clips.length; if (!clips[j].approved && !clips[j].excluded) return j; }
+  return Math.min(from + 1, clips.length - 1);
+}
+function renderList() {
+  const L = $('list'); L.textContent = '';
+  clips.forEach((c, n) => {
+    const d = document.createElement('div'); d.className = 'it' + (n === i ? ' sel' : ''); d.tabIndex = 0; d.setAttribute('role', 'button');
+    const dot = document.createElement('span'); dot.className = 'dot ' + (c.excluded ? 'xc' : c.approved ? 'ap' : c.needs_review ? 'nr' : '');
+    dot.title = c.excluded ? 'excluded' : c.approved ? 'approved' : c.needs_review ? 'needs review' : 'pending';
+    const t = document.createElement('span'); t.className = 't'; t.textContent = c.text || '(empty)';
+    d.append(dot, t); d.onclick = () => { i = n; render(); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); i = n; render(); } }; L.append(d);
+  });
+  if (clips.length < counts.total) {
+    const sk = document.createElement('div'); sk.className = 'skels'; sk.innerHTML = '<div class="skel"></div><div class="skel"></div>'; L.append(sk);
+    const s = document.createElement('div'); s.className = 'sentinel'; L.append(s); AX.more(s, $('listCard'), more);
+  }
+}
+function render() {
+  $('cnt').textContent = `${counts.approved} approved of ${counts.total}`;
+  renderList(); $('listCard').classList.toggle('hidden', !clips.length);
+  const cur = $('cur'); cur.textContent = '';
+  if (!clips.length) {
+    const e = document.createElement('div'); e.className = 'empty card';
+    e.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><b>No clips to review</b><span>Record some takes, then run <code>node label.mjs</code>. Or loosen the filters above.</span>'; cur.append(e); return;
+  }
+  const c = clips[i];
+  const card = document.createElement('div'); card.className = 'card';
+  const v = document.createElement('video'); v.src = '/clip/' + c.clip_id; v.loop = true; v.autoplay = true; v.muted = true; v.controls = true; v.playsInline = true; v.setAttribute('aria-label', 'Clip preview');
+  const lab = document.createElement('label'); lab.htmlFor = 'txt'; lab.textContent = 'Text (edit if the label is wrong)';
+  const ta = document.createElement('textarea'); ta.id = 'txt'; ta.value = c.text; ta.spellcheck = true;
+  const m = document.createElement('div'); m.className = 'meta';
+  m.textContent = `${c.clip_id} · ${c.take_type} · ${c.tag} · ${c.duration}s · ${c.source} · conf ${c.confidence} · ${c.split}` + (c.needs_review ? ' · needs review' : '') + (c.approved ? ' · approved' : '') + (c.excluded ? ' · excluded' : '');
+  const b = document.createElement('div'); b.className = 'btns';
+  const mk = (label, cls, fn) => { const x = document.createElement('button'); x.textContent = label; if (cls) x.className = cls; x.onclick = fn; return x; };
+  b.append(mk('Approve (Enter)', 'primary', approve), mk('Save edit', '', save), mk('Skip (Esc)', '', skip), mk('Exclude', 'danger', exclude));
+  card.append(v, m);
+  if (c.audit_flag) {
+    const w = document.createElement('div'); w.className = 'meta'; w.style.cssText = 'color:var(--red);margin-top:8px';
+    w.textContent = 'Self-check: this video probably is not "' + c.text + '". ' + c.audit.rank + ' of ' + c.audit.of + ' of your other phrases fit it better' + (c.audit.best ? ', closest is "' + c.audit.best + '"' : '') + '. Watch it, fix the text or Exclude it (then record it again on the Train tab).';
+    card.append(w);
+  }
+  cur.append(card, lab, ta, b);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); approve(); } });
+}
+async function patchClip(c, body) {
+  const r = await api('/api/review/clip/' + c.clip_id, { method: 'POST', body: JSON.stringify(body) });
+  const was = c.approved; Object.assign(c, r); counts.approved += (r.approved ? 1 : 0) - (was ? 1 : 0);
+}
+const txt = () => ($('txt') ? $('txt').value : clips[i].text);
+async function approve() { if (!clips.length) return; try { await patchClip(clips[i], { text: txt(), approved: true }); go(); } catch (e) { AX.toast(e.message, 'err'); } }
+async function save() { if (!clips.length) return; try { await patchClip(clips[i], { text: txt(), approved: true }); render(); } catch (e) { AX.toast(e.message, 'err'); } }
+async function exclude() {
+  if (!clips.length) return; const c = clips[i];
+  try { await patchClip(c, { excluded: true, approved: false }); go(); } catch (e) { AX.toast(e.message, 'err'); return; }
+  AX.toast('Clip excluded from training', '', 8000, { label: 'Undo', fn: async () => { try { await patchClip(c, { excluded: false }); i = clips.indexOf(c); render(); } catch (e) { AX.toast(e.message, 'err'); } } });
+}
+function skip() { if (clips.length) go(); }
+async function go() { if (i >= clips.length - 3) await more(); i = pendingIdx(i); render(); const t = $('txt'); if (t) t.focus(); }
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === 'Escape') { e.preventDefault(); skip(); }
+  else if (e.key === 'Enter' && !['TEXTAREA', 'BUTTON', 'SELECT', 'INPUT'].includes(e.target.tagName) && !e.target.classList.contains('it')) { e.preventDefault(); approve(); }
+});
+['fTag', 'fType', 'fNr'].forEach(id => $(id).addEventListener('change', () => load()));
+load();
+</script></body></html>

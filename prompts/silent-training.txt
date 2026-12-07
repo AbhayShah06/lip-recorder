@@ -1,0 +1,327 @@
+# Silent training phrases. One per line. Plain ASCII. No company or confidential content.
+# (a) short commands and everyday words
+send
+send it
+summarise this
+next paragraph
+make it shorter
+make it longer
+open the file
+cancel that
+undo that
+try again
+read it back
+new line
+delete the last word
+save and close
+copy that
+paste it here
+go back
+scroll down
+scroll up
+select all
+turn it off
+turn it on
+what time is it
+call me later
+thank you
+good morning
+see you tomorrow
+sounds good
+not yet
+one moment please
+yes please
+no thanks
+add a comment
+search the web
+set a reminder
+start a timer
+stop the timer
+repeat that
+louder please
+looks right to me
+# (b) minimal pairs and viseme coverage
+pat bat mat
+the pat on the back
+a bat and a mat
+pin bin min
+put the pin in the bin
+fan van
+the fan is in the van
+thin sin
+a thin line is fine
+chip ship
+the chip is on the ship
+we watched the sheep jump
+fine view of the valley
+vase of flowers on the base
+you moved the wooden wheel
+why would we walk away
+red lorry yellow lorry
+a big black bug bit the bear
+many men make money
+five fine fish
+the mood was moody
+better butter
+please buy the blue balloon
+poppy popped the pea pod
+shall we share the shoe shop
+judge the jury fairly
+think of three thin things
+vivid video views
+which witch wished well
+measure the pleasure of leisure
+# (c) numbers, dates, times, address-style fragments
+one two three four five
+call 555 0142
+my number is 555 0198
+the total is 42 dollars
+it costs 19.99
+meet at 3:30 pm
+the call is at 9:15 am
+see you on Monday at noon
+the deadline is March 14th
+born on the 2nd of July
+room 204 on the second floor
+flight 618 lands at 7:45
+add 15 percent tip
+the invoice number is 20431
+version 2.1.7
+name at example dot com
+user underscore one at mail dot com
+www dot example dot org
+dot com slash about
+twenty twenty six
+# (d) realistic prompts someone would silently type to an assistant
+write a function that reverses a string in Python
+explain what a closure is in JavaScript
+fix this error: cannot read property of undefined
+convert this list of dates to ISO format
+write a unit test for the login function
+how do I undo my last git commit
+show me a regex that matches an email address
+refactor this loop to use map and filter
+why is my CSS grid not centring the items
+write a SQL query that finds duplicate rows
+explain the difference between let and const
+add error handling to this fetch request
+draft a polite email asking to reschedule our meeting
+reply to this message and say I will be late
+write a short thank you note to a colleague
+make this email sound more friendly
+shorten this paragraph to two sentences
+rewrite this in a more formal tone
+proofread the text below and fix any typos
+write a subject line for a project update
+summarise this article in three bullet points
+give me the key points from these meeting notes
+what are the main arguments in this document
+turn these notes into a clear list of action items
+summarise the thread and tell me what was decided
+plan a three day trip to Lisbon
+make a weekly meal plan with a shopping list
+suggest a simple workout I can do at home
+help me plan my week around two deadlines
+create a checklist for moving to a new flat
+what should I pack for a trip in winter
+how far is the moon from the earth
+who wrote the novel Pride and Prejudice
+what is the capital of Australia
+how many ounces are in a pound
+what is the boiling point of water in Fahrenheit
+explain how vaccines work in simple terms
+what causes the seasons to change
+translate good morning into Spanish
+give me five ideas for a birthday present
+list some healthy snacks that are quick to make
+compare electric cars and petrol cars
+what is the difference between weather and climate
+help me write a cover letter for a design job
+suggest questions I can ask in an interview
+how do I ask for a raise politely
+write a short speech for my sister's wedding
+what is a good way to learn a new language fast
+explain compound interest with an example
+create a study schedule for my exams next month
+remind me to water the plants every Sunday
+set an alarm for six thirty tomorrow morning
+what is on my calendar for Thursday
+find a good book about the history of science
+recommend a podcast about space exploration
+rewrite this sentence so it is easier to read
+give me a catchy title for my blog post
+explain the rules of chess to a beginner
+what are some good habits for better sleep
+how do I centre a div both ways
+write a bash script that renames all files in a folder
+explain what an API is to a ten year old
+what does this error message mean
+help me debug why the page loads slowly
+write a short product description for a water bottle
+list the pros and cons of working from home
+draft a message to ask my neighbour to turn the music down
+what should I cook with chicken, rice and spinach
+explain how a bill becomes a law
+give me a quick summary of the French Revolution
+suggest a name for a small coffee shop
+write a limerick about a sleepy cat
+make this paragraph sound less repetitive
+how do I convert a PDF to a Word document
+what is the fastest way to get from the airport to the city centre
+create a packing list for a weekend camping trip
+write a friendly reminder about tomorrow's team lunch
+# (e) longer sentences
+Please write a clear and friendly email to the whole team explaining that the meeting has moved to Thursday afternoon and that everyone should bring their notes.
+I would like you to read the following document carefully and then give me a short summary followed by a list of the three most important decisions.
+Can you help me plan a relaxed weekend in the mountains, including a packing list, a few easy walking routes and some ideas for a simple dinner each night?
+Write a Python function that takes a list of numbers, removes any duplicates, sorts the remaining values from smallest to largest and returns the result.
+Explain in plain language how the internet sends a message from my laptop to a server on another continent and why it usually arrives in less than a second.
+Draft a polite message to my landlord saying that the heating stopped working yesterday evening and asking when someone can come to repair it this week.
+I am preparing for a job interview next week, so please give me ten likely questions and a short example of a strong answer for each of them.
+Compare the three options below and tell me which one is the best value for a small team that needs simple tools and has a limited monthly budget.
+Please turn these rough notes into a tidy one page agenda with times, owners for each item and a short goal at the top of the page.
+Summarise the main ideas of the chapter in a few short paragraphs and then suggest three questions I could use to start a discussion in class.
+Review this paragraph for clarity and tone, point out anything that sounds confusing or too long, and then show me an improved version that keeps the same meaning.
+Help me write a short and warm speech for a retirement party that mentions thirty years of hard work, a few funny stories and a sincere thank you.
+Create a simple budget for the next six months that covers rent, food, transport and savings, and show me where I could realistically cut back each month.
+Find the bug in this function, explain in a sentence or two why it happens and then give me the corrected code along with a small test that proves it works.
+Write a short story of about one hundred words about a lighthouse keeper who finds a message in a bottle on a quiet foggy morning.
+Explain the difference between a virus and a bacterium, how doctors treat each one and why antibiotics do not work against the common cold.
+Plan a ten minute presentation about renewable energy, with a clear opening, three main points, a simple example for each one and a closing summary.
+I need a polite but firm reply to a customer who asked for a refund after the deadline, explaining what we can offer instead and when we can offer it.
+Give me a step by step guide to setting up a new laptop, from installing updates and choosing a password manager to backing up my files every week.
+Please check my calendar for next week, find two free hours on Tuesday or Wednesday, and draft an invitation for a planning session with a short description.
+# (e) everyday requests and places: cities, weather, travel, errands
+Come to Toronto
+What's the weather like in Montreal
+I am flying to Calgary on monday
+How far is Winnipeg from here
+Book me a flight to Quebec City
+What time is it in Hamilton
+Give me directions to Kingston
+I have never been to New York
+My cousin lives in Chicago
+Are you going to Dallas this weekend
+Find a hotel in Atlanta
+We should visit Seattle next summer
+Come to Phoenix
+What's the weather like in Nashville
+I am flying to Tallahassee on monday
+How far is Charlotte from here
+Book me a flight to Portland
+What time is it in San Diego
+Give me directions to Las Vegas
+I have never been to Baltimore
+My cousin lives in Minneapolis
+Are you going to Pittsburgh this weekend
+Find a hotel in Columbus
+We should visit Kansas City next summer
+Come to Sacramento
+What's the weather like in Anchorage
+I am flying to Richmond on monday
+How far is Louisville from here
+Book me a flight to Charleston
+What time is it in Tucson
+Give me directions to Buffalo
+I have never been to Milwaukee
+My cousin lives in Cancun
+Are you going to Panama City this weekend
+Find a hotel in Lima
+We should visit Buenos Aires next summer
+Come to Sao Paulo
+What's the weather like in Rome
+I am flying to Barcelona on monday
+How far is Berlin from here
+Book me a flight to Amsterdam
+What time is it in Vienna
+Give me directions to Dublin
+I have never been to Manchester
+My cousin lives in Stockholm
+Are you going to Helsinki this weekend
+Find a hotel in Istanbul
+We should visit Dubai next summer
+Come to Mumbai
+What's the weather like in Bangalore
+I am flying to Hong Kong on monday
+How far is Tokyo from here
+Book me a flight to Seoul
+What time is it in Shanghai
+Give me directions to Melbourne
+I have never been to Nairobi
+My cousin lives in Lagos
+What's the time
+What's the weather like today
+Is it going to rain tomorrow
+What's the weather like this weekend
+Send an email to my boss
+Send a text to my mom
+Call me back in ten minutes
+Set a timer for five minutes
+Set an alarm for seven in the morning
+Remind me to buy milk
+Add eggs to my shopping list
+Turn off the lights
+Turn up the volume
+Play some music
+Pause the music
+Skip this song
+Open the window
+Close the door
+Where is the nearest coffee shop
+Find a gas station near me
+How long will it take to get home
+What's the traffic like
+I'm running ten minutes late
+I'll be there in five minutes
+Can you pick me up at noon
+Let's get lunch tomorrow
+What do you want for dinner
+I need a coffee
+I'm so tired today
+That sounds great
+No problem at all
+Thanks for your help
+Sorry i missed your call
+Can you say that again
+I didn't catch that
+Could you speak up a little
+Let me know when you're ready
+I'll call you tonight
+Have a great weekend
+Happy birthday
+Good morning everyone
+Good night see you tomorrow
+How was your day
+What are you up to
+Do you have a minute
+Can i ask you something
+I have a question
+What does that mean
+How do you spell that
+How much does it cost
+Where can i park
+Is this seat taken
+Excuse me can i get past
+Nice to meet you
+How do you know each other
+I'll be right back
+Hold on one second
+Can you send me the link
+Forward me that email
+What's on my calendar today
+Move my meeting to three
+Cancel my appointment
+Schedule a call for friday
+Book a table for four
+Order a pizza
+What's the score of the game
+Who won last night
+Translate this into french
+How do you say thank you in spanish
+What's the capital of france
+How many days until christmas
+What's the date today
+How old is that building
+Turn on the heat
+It's really cold outside
+It's a beautiful day

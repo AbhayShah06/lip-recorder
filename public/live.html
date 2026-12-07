@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live - Lip Recorder</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script src="/nav.js"></script>
+<script src="/ai.js"></script>
+<style>
+.wrap{max-width:760px;display:flex;flex-direction:column;gap:var(--s5)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s4);align-items:center}
+.row{display:flex;gap:var(--s4);align-items:center;flex-wrap:wrap}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3);padding:var(--s3) 0;border-top:1px solid var(--bd)}
+.cap:first-child{border-top:0}.cap small{color:var(--mu);font-size:var(--fs-s)}
+.cap input{grid-column:1/-1}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<nav id="nav" aria-label="Main"></nav>
+<div class="page">
+<header class="top"><h1 class="top-title">Live</h1></header>
+<div class="banner-x" id="srvBanner" role="alert">Server unreachable. Retrying automatically.</div>
+<div class="hero"><h1>Live</h1><p>Mouth words silently and see them as text. Press the hotkey from any app and the words are typed where your cursor is.</p></div>
+<main class="content" id="main"><div class="wrap">
+ <section class="card" aria-labelledby="hKeys">
+  <h2 id="hKeys">Hotkeys</h2>
+  <div class="keys">
+   <kbd>Ctrl+Alt+L</kbd><span>Start or stop listening. A small overlay appears and never takes focus.</span>
+   <kbd>Esc</kbd><span>Closes the box. If it was listening, it cancels and types nothing. Ctrl+Alt+L only starts and stops; the box stays open until you press Esc. It only works while listening, so Esc behaves normally in other apps the rest of the time.</span>
+   <kbd>Ctrl+Alt+T</kbd><span>Pause or resume typing at your cursor. With typing off, the words only show in the overlay. Enter and Tab are never typed.</span>
+   <kbd>Ctrl+Alt+K</kbd><span>Kill switch: stop typing and release the camera now.</span>
+  </div>
+  <p class="meta" style="margin-top:var(--s3)">Keep Lip Recorder open (minimised is fine). Pause for about a second after each phrase; the text appears 1 to 2 seconds later.</p>
+  <p class="meta" id="mdl" role="status" style="margin-top:var(--s2)"></p>
+ </section>
+
+ <details class="card" id="hSet"><summary style="cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600">Advanced settings</summary>
+  <div class="row" style="margin-top:var(--s3)">
+   <label for="conf">Skip typing when the model is less than <b id="confV">0</b>% sure (0 = always type)</label>
+   <input id="conf" type="range" min="0" max="100" step="5" style="max-width:220px">
+  </div>
+  <div class="row" style="margin-top:var(--s3)">
+   <input id="save" type="checkbox"><label for="save">Keep a local-only clip of each phrase so I can correct it and train on it</label>
+  </div>
+  <p class="meta" style="margin-top:var(--s3)">Changes apply the next time live mode starts.</p>
+ </details>
+
+ <section class="card" aria-labelledby="hTest">
+  <h2 id="hTest">Test my reading</h2>
+  <p class="meta" style="margin-bottom:var(--s3)">Record yourself mouthing something, then see exactly what the model reads. Nothing is hidden or filtered here, even if it's wrong. Stop live mode first (Esc) so the camera is free.</p>
+  <video id="tv" autoplay muted playsinline style="width:100%;max-width:420px;border-radius:12px;background:#000;display:block;margin-bottom:var(--s3)"></video>
+  <div class="row"><button class="primary" id="tBtn">Start test</button><span class="meta" id="tSt" role="status">Press Start, mouth a phrase, then press Stop.</span></div>
+  <div id="tOut" style="margin-top:var(--s3)"></div>
+ </section>
+
+ <section class="card" aria-labelledby="hCap">
+  <h2 id="hCap">Recent phrases</h2>
+  <p class="meta" id="capInfo">Nothing yet. Press Ctrl+Alt+L and mouth a phrase.</p>
+  <div id="caps"></div>
+ </section>
+<div data-ai="live-debug,live-tune,hotkey"></div>
+</div></main>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)}, esc=AX.esc, tmr;
+function toast(m){try{AX.toast(m)}catch(e){}}
+async function save(){clearTimeout(tmr);tmr=setTimeout(async function(){
+  try{await AX.api('/api/live/config',{method:'POST',json:{min_confidence:$('conf').value/100,save_captures:$('save').checked}});toast('Saved')}catch(e){toast(e.message)}},400)}
+$('conf').oninput=function(){$('confV').textContent=this.value;save()};$('save').onchange=save;
+async function loadCaps(){
+  var r=await AX.api('/api/live/captures'),box=$('caps');box.innerHTML='';
+  $('capInfo').textContent=r.captures.length?'Fix any wrong text. Corrected phrases are what the model learns from.':'Nothing yet. Press Ctrl+Alt+L and mouth a phrase.';
+  r.captures.forEach(function(c){
+    var d=document.createElement('div');d.className='cap';
+    d.innerHTML='<div>'+esc(c.text||'(nothing read)')+'</div><small>'+Math.round(c.confidence*100)+'% sure'+(c.typed?' · typed':'')+'</small><input type="text" maxlength="400" aria-label="What you actually said" placeholder="What you actually said" value="'+esc(c.corrected_text||'')+'">';
+    var inp=d.querySelector('input');
+    inp.onchange=async function(){try{await AX.api('/api/live/correct',{method:'POST',json:{id:c.id,text:inp.value}});toast('Saved')}catch(e){toast(e.message)}};
+    box.appendChild(d)});
+}
+AX.ready.then(async function(){
+  try{var s=await AX.api('/api/live');
+    $('conf').value=Math.round(s.config.min_confidence*100);$('confV').textContent=$('conf').value;$('save').checked=!!s.config.save_captures;
+    $('mdl').textContent=s.model?('Using your personal model (held-out word error '+Math.round(s.model.val.wer*100)+'%, stock model '+Math.round(s.model.zero_shot.wer*100)+'%). '+s.captures+' phrases saved.'):'No personal model yet: live mode uses the general model, which is rough. Build one on the Model tab.';
+    await loadCaps()}catch(e){toast(e.message)}
+  setInterval(function(){loadCaps().catch(function(){})},8000);
+});
+})();
+(function(){
+  var $=function(i){return document.getElementById(i)},esc=AX.esc,rec=null,stream=null,chunks=[],t0=0,tick=null;
+  async function start(){
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}},audio:false})}
+    catch(e){$('tSt').textContent='Camera unavailable: '+e.message+' (is live mode running? press Esc first)';return}
+    $('tv').srcObject=stream;chunks=[];
+    var mt=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(function(m){return MediaRecorder.isTypeSupported(m)});
+    rec=new MediaRecorder(stream,mt?{mimeType:mt}:{});rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=send;rec.start(500);t0=performance.now();$('tBtn').textContent='Stop';$('tOut').innerHTML='';
+    tick=setInterval(function(){var s=(performance.now()-t0)/1000;$('tSt').textContent='Recording '+s.toFixed(1)+' s. Mouth your phrase, then press Stop.';if(s>25)stop()},200);
+  }
+  function stop(){if(rec&&rec.state!=='inactive')rec.stop();clearInterval(tick);$('tBtn').disabled=true}
+  async function send(){
+    stream&&stream.getTracks().forEach(function(t){t.stop()});$('tv').srcObject=null;$('tSt').textContent='Reading your lips... (first time takes about 20 seconds)';
+    try{var r=await fetch('/api/live/test',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:new Blob(chunks,{type:'video/webm'})});var j=await r.json();
+      if(!r.ok||!j.ok)throw new Error(j.error||('HTTP '+r.status));
+      $('tSt').textContent='Done ('+j.seconds+' s, '+j.mode+' model).';
+      $('tOut').innerHTML='<div style="font:600 18px/1.4 var(--display,inherit)">'+esc(j.text||'(it read nothing)')+'</div>'+j.parts.map(function(p){return '<div class="meta">'+p.t+' s: '+esc(p.text||'(nothing)')+' &middot; '+Math.round(p.confidence*100)+'% sure'+(p.note?' &middot; '+esc(p.note):'')+'</div>'}).join('');
+    }catch(e){$('tSt').textContent='Could not read it: '+e.message}
+    $('tBtn').disabled=false;$('tBtn').textContent='Test again';rec=null;
+  }
+  $('tBtn').onclick=function(){rec&&rec.state==='recording'?stop():start()};
+})();
+</script>
+</body>
+</html>
